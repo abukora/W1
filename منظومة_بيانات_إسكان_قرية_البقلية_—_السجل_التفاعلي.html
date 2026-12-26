@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="charter">
+  <title>منظومة بيانات إسكان قرية البقلية — السجل التفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Charter light palette */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      /* Ink */
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      /* Rules */
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      /* Accents */
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      /* Semantic & status */
+      --positive: #2d5a4a;
+      --positive-bg: #e7f0ec;
+      --warning: #8a6a35;
+      --warning-bg: #f5ecd9;
+      --error-bg: #faeaea;
+      --focus: #14213d;
+      --scrim: rgba(20, 33, 61, 0.56);
+      --title-lede: rgba(247, 244, 236, 0.82);
+      --title-kicker: #dcc59a;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      /* Fonts (Arabic RTL + Mono tabular) */
+      --font-headline: 'Cairo', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+      --font-label: 'IBM Plex Sans Arabic', 'IBM Plex Mono', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
+
+      /* Shape (Charter squared corners) */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Charter effects */
+      --brass-rule: 2px solid var(--outline);
+      --brass-rule-heavy: 3px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --modal-shadow: 0 18px 48px rgba(20, 33, 61, 0.24);
+
+      /* Dashboard type scale */
+      --display-size: clamp(1.65rem, 1.3rem + 1.15vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.2vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #10172a;
+      --surface-container-low: #1a2338;
+      --surface-container: #202b44;
+      --surface-container-high: #283553;
+
+      --on-surface: #ece6d8;
+      --on-surface-variant: #b3b9c8;
+
+      --outline: #c9ad7a;
+      --outline-variant: #35425f;
+
+      --primary: #c2cbe0;
+      --on-primary: #14213d;
+      --primary-container: #2a3958;
+      --on-primary-container: #ece6d8;
+      --secondary: #8fb3a3;
+      --tertiary: #c9ad7a;
+      --error: #f28b82;
+      --on-error: #10172a;
+
+      --positive: #8fb3a3;
+      --positive-bg: #1c332d;
+      --warning: #c9ad7a;
+      --warning-bg: #2e291d;
+      --error-bg: #3b2024;
+      --focus: #c9ad7a;
+      --scrim: rgba(7, 11, 22, 0.76);
+      --title-lede: #c8cfd8;
+      --title-kicker: #c9ad7a;
+
+      --data-1: #c2cbe0;
+      --data-2: #c9ad7a;
+      --data-3: #8fb3a3;
+      --data-4: #7fa6d1;
+      --data-context: #4b5875;
+
+      --modal-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Charter Navy Title Band */
+    .title-band {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-bottom: var(--brass-rule-heavy);
+      padding: var(--space-xl) var(--space-lg);
+    }
+
+    [data-theme="dark"] .title-band {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .title-band-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+
+    .title-copy {
+      max-width: 68ch;
+      min-width: 0;
+    }
+
+    .title-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--title-kicker);
+      margin: 0 0 var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-primary);
+    }
+
+    [data-theme="dark"] .title-band h1 {
+      color: var(--on-surface);
+    }
+
+    .title-band .lede {
+      margin: var(--space-sm) 0 0;
+      color: var(--title-lede);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Main container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Buttons (Charter squared 2px corners, 44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-surface);
+      border-color: var(--on-surface);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+    }
+
+    .btn-band {
+      background-color: transparent;
+      color: var(--on-primary);
+      border: 1px solid var(--outline);
+    }
+    [data-theme="dark"] .btn-band {
+      color: var(--on-surface);
+    }
+    .btn-band:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-band-solid {
+      background-color: var(--outline);
+      color: var(--on-primary);
+      border: 1px solid var(--outline);
+    }
+    [data-theme="dark"] .btn-band-solid {
+      color: var(--on-primary);
+    }
+    .btn-band-solid:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--surface-container-low);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .btn-danger {
+      background-color: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .icon-inline {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Status & Fallback Banner */
+    .status-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .status-panel.is-loading {
+      border-inline-start-color: var(--tertiary);
+    }
+
+    .status-panel.is-error {
+      border-inline-start-color: var(--error);
+      background-color: var(--surface-container-low);
+    }
+
+    .status-panel.is-ready {
+      border-inline-start-color: var(--positive);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .status-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      background-color: var(--surface-container-low);
+    }
+
+    .status-badge.is-ok {
+      border-color: var(--positive);
+      color: var(--positive);
+      background-color: var(--positive-bg);
+    }
+
+    .status-badge.is-err {
+      border-color: var(--error);
+      color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    .status-text {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+
+    .status-subtext {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dropzone {
+      border: 1px dashed var(--outline);
+      background-color: var(--background);
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+      text-align: center;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .dropzone.is-dragover {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Inline toast message (replaces alert/confirm) */
+    .toast-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-inline-start: 4px solid var(--positive);
+      background-color: var(--positive-bg);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .toast-bar.is-visible { display: flex; }
+    .toast-bar.is-error {
+      border-inline-start-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    /* KPI Figure Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.85rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .figure-value.is-error { color: var(--error); }
+    .figure-value.is-positive { color: var(--positive); }
+
+    .figure-delta {
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls & Filters Panel */
+    .controls-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .section-sub {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .controls-top-row {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.5fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      min-height: 44px;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-inline-end: var(--space-xl);
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      border-color: var(--primary);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .range-details {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+
+    .range-summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) 0;
+      list-style: none;
+    }
+
+    .range-grid {
+      margin-top: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .range-card {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .range-card-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .range-bounds {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    /* View Tabs & Toolbar */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+
+    .tab-btn.is-active {
+      color: var(--primary);
+      border-bottom-color: var(--outline);
+      background-color: var(--primary-container);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem var(--space-sm);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      color: var(--tertiary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Data Table (Charter natural habitat) */
+    .view-section {
+      display: none;
+      gap: var(--space-md);
+    }
+    .view-section.is-active {
+      display: grid;
+    }
+
+    .table-shell {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+
+    .table-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      background-color: var(--surface-container);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 72vh;
+      overflow-y: auto;
+    }
+
+    table.registry-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: start;
+      font-size: 0.875rem;
+    }
+
+    table.registry-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-bottom: var(--brass-rule);
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .th-sort-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      background: transparent;
+      border: none;
+      padding: var(--space-sm) var(--space-sm);
+      min-height: 44px;
+      font-weight: 700;
+      color: inherit;
+      cursor: pointer;
+      text-align: start;
+    }
+
+    .th-sort-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .th-sort-btn.is-sorted {
+      color: var(--primary);
+      background-color: var(--primary-container);
+    }
+
+    .sort-indicator {
+      font-size: 0.7rem;
+      opacity: 0.75;
+    }
+
+    table.registry-table tbody tr {
+      border-bottom: var(--hairline);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    table.registry-table tbody tr:hover {
+      background-color: var(--surface-container);
+    }
+
+    table.registry-table tbody tr.has-arrears {
+      background-color: var(--warning-bg);
+    }
+
+    table.registry-table tbody tr.has-arrears:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    table.registry-table td {
+      padding: var(--space-sm);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    table.registry-table td.col-tenant {
+      white-space: normal;
+      min-width: 185px;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    table.registry-table td.col-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: left;
+    }
+
+    table.registry-table td.col-arrears-high {
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    table.registry-table tfoot td {
+      position: sticky;
+      bottom: 0;
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule);
+      font-weight: 700;
+      padding: var(--space-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-stamp {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    .tag-stamp.is-arrears {
+      border-color: var(--error);
+      color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    .tag-stamp.is-clear {
+      border-color: var(--positive);
+      color: var(--positive);
+      background-color: var(--positive-bg);
+    }
+
+    /* Categorical Cards View */
+    .cards-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+    }
+
+    .cards-group-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .record-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .record-card:hover {
+      background-color: var(--surface-container);
+    }
+
+    .record-card.has-arrears {
+      border-top-color: var(--error);
+    }
+
+    .record-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .record-card-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .record-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    .record-card-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .mini-stat-label {
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mini-stat-val {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Charts Dashboard View */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .chart-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .chart-panel-head {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .chart-panel-head h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .chart-panel-head p {
+      margin: var(--space-xs) 0 0;
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 320px;
+      height: 320px;
+      width: 100%;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      padding: var(--space-xl);
+      text-align: center;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+      border-radius: var(--rounded-lg);
+    }
+
+    /* Record Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: var(--scrim);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule-heavy);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--modal-shadow);
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .modal-head h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .detail-item {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .detail-item.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .detail-item-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .detail-item-value {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+
+    .detail-item-value.is-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .ratio-box {
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .ratio-track {
+      height: 10px;
+      background-color: var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .ratio-fill {
+      height: 100%;
+      background-color: var(--error);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .ratio-fill.is-clear {
+      background-color: var(--positive);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+
+    /* Deployment guide */
+    .guide-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .guide-step {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-inline-start: 3px solid var(--outline);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .guide-step-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .guide-step h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .guide-step p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background-color: var(--surface-container);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--rounded);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--hairline);
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.825rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .title-band {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .controls-top-row {
+        grid-template-columns: 1fr;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-canvas-wrap {
+        min-height: 260px;
+        height: 260px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .header-actions,
+      .status-panel,
+      .controls-panel,
+      .guide-panel,
+      .toast-bar,
+      .no-print,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .title-band {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #000000;
+        padding: 0 0 12px 0;
+      }
+      .title-band h1,
+      .title-band .lede,
+      .title-kicker {
+        color: #000000 !important;
+      }
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .figure-card,
+      .table-shell {
+        box-shadow: none !important;
+        border: 1px solid #999999;
+      }
+      table.registry-table {
+        font-size: 9pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div class="title-copy">
+        <p class="title-kicker">
+          <i data-lucide="landmark" class="icon-inline" aria-hidden="true"></i>
+          <span>السجل العقاري والإسكاني · قراءة ديناميكية من ملف <bdi dir="ltr">eskan.csv</bdi></span>
+        </p>
+        <h1>منظومة بيانات إسكان قرية البقلية</h1>
+        <p class="lede">
+          بوابة بحث وتحليل وتدقيق مالي لسجلات المستأجرين والأوقاف والأحواض والأجرة السنوية والمتأخرات، مع الحفاظ الحرفي على الأعمدة الثلاثة عشر كاملة.
+        </p>
+      </div>
+      <div class="header-actions no-print">
+        <button type="button" class="btn btn-band-solid" id="btn-refresh-fetch" onclick="refreshFromServer()">
+          <i data-lucide="refresh-cw" class="icon-inline" aria-hidden="true"></i>
+          <span>تحديث من الخادم</span>
+        </button>
+        <label for="csv-file-input" class="btn btn-band" tabindex="0">
+          <i data-lucide="upload" class="icon-inline" aria-hidden="true"></i>
+          <span>رفع <bdi dir="ltr">CSV</bdi> محلي</span>
+        </label>
+        <input type="file" id="csv-file-input" class="visually-hidden" accept=".csv,text/csv" onchange="handleLocalFileSelect(this)">
+        <button type="button" class="btn btn-band" id="btn-theme-toggle" onclick="toggleTheme()" aria-pressed="false">
+          <i data-lucide="moon" class="icon-inline" id="theme-icon" aria-hidden="true"></i>
+          <span id="theme-label">الوضع الليلي</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Inline notification bar (replaces alert/confirm) -->
+    <div id="toast-bar" class="toast-bar" role="status" aria-live="polite">
+      <span id="toast-message"></span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="hideToast()">إغلاق</button>
+    </div>
+
+    <!-- Data loading / cache / error / local fallback panel -->
+    <section id="status-panel" class="status-panel is-loading" aria-live="polite">
+      <div class="status-row">
+        <div class="status-info">
+          <span id="status-badge" class="status-badge">جاري التحميل…</span>
+          <div>
+            <p id="status-title" class="status-text">جاري قراءة البيانات ديناميكياً من ملف <bdi dir="ltr">./eskan.csv</bdi>…</p>
+            <p id="status-detail" class="status-subtext">يتم تحليل الترميز <bdi dir="ltr">UTF-8</bdi> وإزالة علامة <bdi dir="ltr">BOM</bdi> وتجهيز الكاش للعمل دون اتصال.</p>
+          </div>
+        </div>
+        <div class="status-actions" id="status-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-retry-fetch" onclick="refreshFromServer()">
+            <i data-lucide="rotate-cw" class="icon-inline" aria-hidden="true"></i>
+            <span>إعادة المحاولة</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-cache" onclick="clearOfflineCache(this)" style="display:none;">
+            <i data-lucide="trash-2" class="icon-inline" aria-hidden="true"></i>
+            <span>مسح الكاش المحلي</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="local-fallback-zone" class="dropzone" style="display:none;" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+        <strong>تعذر جلب <bdi dir="ltr">./eskan.csv</bdi> تلقائياً — يمكنك الاختبار الفوري برفع الملف محلياً</strong>
+        <p class="status-subtext">اسحب ملف <bdi dir="ltr">eskan.csv</bdi> وأفلته هنا، أو اختره من جهازك، كما يمكنك تشغيل خادم محلي مثل <span class="code-inline">python3 -m http.server</span> بجوار الملفين.</p>
+        <div class="status-actions">
+          <label for="csv-file-input-fallback" class="btn btn-primary btn-sm" tabindex="0">اختيار ملف <bdi dir="ltr">eskan.csv</bdi> من الجهاز</label>
+          <input type="file" id="csv-file-input-fallback" class="visually-hidden" accept=".csv,text/csv" onchange="handleLocalFileSelect(this)">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="refreshFromServer()">إعادة محاولة الاتصال بالملف</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic KPI Summary Strip -->
+    <section aria-label="ملخص المؤشرات الإحصائية">
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <span class="figure-label">عدد السجلات المطابقة</span>
+          <div class="figure-value" id="kpi-count">—</div>
+          <span class="figure-delta" id="kpi-count-sub">في انتظار تحميل البيانات</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">إجمالي المساحة (م²)</span>
+          <div class="figure-value" id="kpi-area">—</div>
+          <span class="figure-delta" id="kpi-area-sub">—</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">إجمالي الأجرة السنوية (ج.م)</span>
+          <div class="figure-value" id="kpi-annual">—</div>
+          <span class="figure-delta" id="kpi-monthly-sub">—</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">إجمالي المتأخرات (ج.م)</span>
+          <div class="figure-value is-error" id="kpi-arrears">—</div>
+          <span class="figure-delta" id="kpi-arrears-sub">—</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">متوسط سعر المتر (ج.م / م²)</span>
+          <div class="figure-value is-positive" id="kpi-meter">—</div>
+          <span class="figure-delta" id="kpi-meter-sub">—</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Search, Filters & View Switcher -->
+    <section class="controls-panel no-print" aria-label="أدوات البحث والتصفية والعرض">
+      <div class="controls-top-row">
+        <div class="field-group">
+          <label for="search-input" class="field-label">بحث فوري شامل (اسم المستأجر، الحوض، الناحية، النوع، الوقف، م، الصفحة، الجريدة)</label>
+          <input type="search" id="search-input" class="input-control" placeholder="اكتب اسم المستأجر أو الحوض أو الرقم التسلسلي…" oninput="handleFilterChange()">
+        </div>
+        <div class="status-actions">
+          <button type="button" class="btn btn-secondary" id="btn-reset-filters" onclick="resetAllFilters()">
+            <i data-lucide="eraser" class="icon-inline" aria-hidden="true"></i>
+            <span>إعادة ضبط الفلاتر</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-export-csv" onclick="exportFilteredCsv()" disabled>
+            <i data-lucide="download" class="icon-inline" aria-hidden="true"></i>
+            <span>تصدير <bdi dir="ltr">CSV</bdi></span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-print" onclick="printReport()" disabled>
+            <i data-lucide="printer" class="icon-inline" aria-hidden="true"></i>
+            <span>طباعة التقرير</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filters-grid">
+        <div class="field-group">
+          <label for="filter-nahiya" class="field-label">الناحية</label>
+          <select id="filter-nahiya" class="select-control" onchange="handleFilterChange()">
+            <option value="">الكل</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="filter-type" class="field-label">النوع</label>
+          <select id="filter-type" class="select-control" onchange="handleFilterChange()">
+            <option value="">الكل</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="filter-waqf" class="field-label">الوقف</label>
+          <select id="filter-waqf" class="select-control" onchange="handleFilterChange()">
+            <option value="">الكل</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="filter-hod" class="field-label">الحوض</label>
+          <select id="filter-hod" class="select-control" onchange="handleFilterChange()">
+            <option value="">الكل</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="filter-arrears" class="field-label">حالة المتأخرات</label>
+          <select id="filter-arrears" class="select-control" onchange="handleFilterChange()">
+            <option value="all">الكل</option>
+            <option value="has">عليه متأخرات فقط</option>
+            <option value="none">بدون متأخرات</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="range-details" id="range-details">
+        <summary class="range-summary">
+          <i data-lucide="sliders-horizontal" class="icon-inline" aria-hidden="true"></i>
+          <span>نطاقات المساحة والأجرة السنوية وسعر المتر وخيارات الفرز والعرض</span>
+        </summary>
+        <div class="range-grid">
+          <div class="range-card">
+            <div class="range-card-title">
+              <span>نطاق المساحة (م²)</span>
+              <span class="range-bounds" id="bounds-area">—</span>
+            </div>
+            <div class="range-inputs">
+              <div class="field-group">
+                <label for="min-area" class="field-label">من</label>
+                <input type="number" step="any" id="min-area" class="input-control" oninput="handleFilterChange()">
+              </div>
+              <div class="field-group">
+                <label for="max-area" class="field-label">إلى</label>
+                <input type="number" step="any" id="max-area" class="input-control" oninput="handleFilterChange()">
+              </div>
+            </div>
+          </div>
+
+          <div class="range-card">
+            <div class="range-card-title">
+              <span>نطاق الأجرة السنوية (ج.م)</span>
+              <span class="range-bounds" id="bounds-annual">—</span>
+            </div>
+            <div class="range-inputs">
+              <div class="field-group">
+                <label for="min-annual" class="field-label">من</label>
+                <input type="number" step="any" id="min-annual" class="input-control" oninput="handleFilterChange()">
+              </div>
+              <div class="field-group">
+                <label for="max-annual" class="field-label">إلى</label>
+                <input type="number" step="any" id="max-annual" class="input-control" oninput="handleFilterChange()">
+              </div>
+            </div>
+          </div>
+
+          <div class="range-card">
+            <div class="range-card-title">
+              <span>نطاق سعر المتر (ج.م)</span>
+              <span class="range-bounds" id="bounds-meter">—</span>
+            </div>
+            <div class="range-inputs">
+              <div class="field-group">
+                <label for="min-meter" class="field-label">من</label>
+                <input type="number" step="any" id="min-meter" class="input-control" oninput="handleFilterChange()">
+              </div>
+              <div class="field-group">
+                <label for="max-meter" class="field-label">إلى</label>
+                <input type="number" step="any" id="max-meter" class="input-control" oninput="handleFilterChange()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="toolbar-row">
+        <div class="view-tabs" role="tablist" aria-label="أوضاع العرض">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" id="tab-table" onclick="switchView('table')">
+            <i data-lucide="table-2" class="icon-inline" aria-hidden="true"></i>
+            <span>الجدول الكامل التفاعلي</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" id="tab-cards" onclick="switchView('cards')">
+            <i data-lucide="layout-grid" class="icon-inline" aria-hidden="true"></i>
+            <span>البطاقات التصنيفية</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" id="tab-charts" onclick="switchView('charts')">
+            <i data-lucide="bar-chart-3" class="icon-inline" aria-hidden="true"></i>
+            <span>لوحة المؤشرات والرسوم البيانية</span>
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="field-group" style="min-width: 170px;">
+            <label for="sort-column" class="field-label">فرز حسب العمود</label>
+            <select id="sort-column" class="select-control" onchange="handleSortDropdownChange()">
+              <option value="م">م (التسلسل)</option>
+              <option value="الناحية">الناحية</option>
+              <option value="النوع">النوع</option>
+              <option value="الوقف">الوقف</option>
+              <option value="الصفحة">الصفحة</option>
+              <option value="الجريدة">الجريدة</option>
+              <option value="الحوض">الحوض</option>
+              <option value="اسم المستأجر">اسم المستأجر</option>
+              <option value="المساحة">المساحة</option>
+              <option value="الأجرة الشهرية">الأجرة الشهرية</option>
+              <option value="متأخرات">متأخرات</option>
+              <option value="الأجرة السنوية">الأجرة السنوية</option>
+              <option value="سعر المتر">سعر المتر</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="btn-sort-dir" class="field-label">الاتجاه</label>
+            <button type="button" class="btn btn-ghost" id="btn-sort-dir" onclick="toggleSortDirection()">
+              <span id="sort-dir-text">تصاعدي ▲</span>
+            </button>
+          </div>
+          <div class="field-group" style="min-width: 175px;">
+            <label for="number-mode" class="field-label">عرض الأرقام</label>
+            <select id="number-mode" class="select-control" onchange="handleNumberModeChange()">
+              <option value="raw">حرفياً كما وردت بالملف</option>
+              <option value="fixed2">تقريب بصري لرقمين عشريين</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="active-chips" class="active-chips" aria-live="polite"></div>
+    </section>
+
+    <!-- View 1: Interactive Full Table -->
+    <section id="view-table" class="view-section is-active" aria-label="الجدول الكامل التفاعلي">
+      <div class="table-shell">
+        <div class="table-meta-bar">
+          <span id="table-summary-line">عرض جميع السجلات والأعمدة الـ 13 كما وردت في <bdi dir="ltr">eskan.csv</bdi></span>
+          <span>انقر على أي صف لفتح بطاقة التفاصيل والتحليل المالي، أو انقر على رأس العمود للفرز.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="registry-table" id="registry-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body">
+              <tr>
+                <td colspan="14" style="text-align:center; padding: 2rem;">في انتظار تحميل بيانات ملف <bdi dir="ltr">eskan.csv</bdi>…</td>
+              </tr>
+            </tbody>
+            <tfoot id="table-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Categorical Cards -->
+    <section id="view-cards" class="view-section" aria-label="البطاقات التصنيفية">
+      <div class="cards-toolbar no-print">
+        <div class="field-group" style="min-width: 220px;">
+          <label for="cards-group-by" class="field-label">تجميع البطاقات حسب</label>
+          <select id="cards-group-by" class="select-control" onchange="renderCardsView()">
+            <option value="الحوض">الحوض</option>
+            <option value="الناحية">الناحية</option>
+            <option value="الوقف">الوقف</option>
+            <option value="النوع">النوع</option>
+            <option value="none">بدون تجميع (شبكة متصلة)</option>
+          </select>
+        </div>
+        <span id="cards-summary-line" class="section-sub">—</span>
+      </div>
+      <div id="cards-container" class="cards-group-block"></div>
+    </section>
+
+    <!-- View 3: Analytics & Charts Dashboard -->
+    <section id="view-charts" class="view-section" aria-label="لوحة المؤشرات والرسوم البيانية">
+      <div class="section-head">
+        <div>
+          <h2>لوحة المؤشرات والرسوم البيانية</h2>
+          <p class="section-sub" id="charts-subtitle">تتحدث كافة الرسوم البيانية تلقائياً بناءً على نتائج البحث والتصفية الحالية.</p>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <article class="chart-panel">
+          <div class="chart-panel-head">
+            <h3>المساحة والأجرة السنوية حسب الناحية</h3>
+            <p>مقارنة إجمالي المساحة (م²) مقابل الأجرة السنوية (ج.م) لكل ناحية</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-nahiya"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-panel-head">
+            <h3>الأجرة السنوية والمتأخرات حسب الحوض</h3>
+            <p>توزيع الإيرادات السنوية والمديونيات المتراكمة عبر الأحواض</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-hod"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-panel-head">
+            <h3>توزيع السجلات حسب النوع والوقف</h3>
+            <p>عدد السجلات وإجمالي الأجرة السنوية وفق تصنيف النوع وجهات الوقف</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-type-waqf"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-panel-head">
+            <h3>أعلى السجلات متأخرات ومتوسط سعر المتر</h3>
+            <p>رصد السجلات ذات المديونية ومقارنة متوسط سعر المتر عبر الأحواض</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-arrears"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- GitHub Pages / Cloudflare Pages Deployment Guide -->
+    <section class="guide-panel no-print" id="deployment-guide" aria-label="دليل النشر على GitHub Pages و Cloudflare Pages">
+      <div class="section-head">
+        <div>
+          <h2>دليل الرفع والنشر (<bdi dir="ltr">GitHub Pages</bdi> / <bdi dir="ltr">Cloudflare Pages</bdi>)</h2>
+          <p class="section-sub">خطوات مختصرة لتشغيل الموقع ديناميكياً مع ملف البيانات الخارجي دون تضمين أي بيانات داخل الشيفرة.</p>
+        </div>
+      </div>
+      <ol class="guide-steps">
+        <li class="guide-step">
+          <span class="guide-step-num">الخطوة 01</span>
+          <h3>تجهيز المستودع على <bdi dir="ltr">GitHub</bdi></h3>
+          <p>أنشئ مستودعاً جديداً على <bdi dir="ltr">GitHub</bdi> وارفع إليه الملفين معاً في نفس المجلد الرئيسي (<bdi dir="ltr">root</bdi>): ملف <span class="code-inline">index.html</span> وملف البيانات <span class="code-inline">eskan.csv</span> بنفس الاسم والحروف الصغيرة مع ترميز <bdi dir="ltr">UTF-8</bdi>.</p>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">الخطوة 02</span>
+          <h3>تفعيل <bdi dir="ltr">GitHub Pages</bdi></h3>
+          <p>من تبويب <span class="code-inline">Settings</span> ثم <span class="code-inline">Pages</span>، اختر <span class="code-inline">Deploy from a branch</span> وحدد الفرع <span class="code-inline">main</span> والمجلد <span class="code-inline">/ (root)</span> ثم احفظ؛ خلال دقيقة سيعمل الرابط وتُجلب البيانات عبر <span class="code-inline">fetch('./eskan.csv')</span>.</p>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">الخطوة 03</span>
+          <h3>الربط البديل عبر <bdi dir="ltr">Cloudflare Pages</bdi></h3>
+          <p>من لوحة <bdi dir="ltr">Cloudflare</bdi> اختر <span class="code-inline">Workers &amp; Pages</span> ثم <span class="code-inline">Connect to Git</span>، اربط مستودع <bdi dir="ltr">GitHub</bdi> واترك أمر البناء فارغاً (<span class="code-inline">Build command: none</span>) ومجلد المخرجات <span class="code-inline">/</span> ليعمل الموقع مع الكاش وتحديثات <bdi dir="ltr">SSL</bdi> التلقائية.</p>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">الخطوة 04</span>
+          <h3>الاختبار المحلي السريع</h3>
+          <p>بسبب سياسات أمان المتصفح مع <span class="code-inline">file://</span>، شغّل خادماً محلياً عبر <span class="code-inline">python3 -m http.server 8080</span> في مجلد الملفين وافتح <span class="code-inline">localhost:8080</span>، أو استخدم زر «رفع <bdi dir="ltr">CSV</bdi> محلي» بالأعلى مباشرة.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>المصدر الخارجي المعتمد: ملف <bdi dir="ltr">eskan.csv</bdi> (أعمدة السجل الـ 13 كاملة دون تعديل أو حذف)</span>
+    <span id="footer-stats">جاهز لاستقبال البيانات</span>
+  </footer>
+
+  <!-- Record Details Modal -->
+  <div id="record-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="figure-label" id="modal-kicker">بطاقة تفاصيل السجل</span>
+          <h2 id="modal-title">—</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-modal" onclick="closeRecordModal()">
+          <i data-lucide="x" class="icon-inline" aria-hidden="true"></i>
+          <span>إغلاق</span>
+        </button>
+      </div>
+
+      <div id="modal-ratio-box" class="ratio-box">
+        <div class="status-row">
+          <strong>نسبة المتأخرات إلى الأجرة السنوية: <span id="modal-ratio-pct">—</span></strong>
+          <span id="modal-arrears-badge" class="tag-stamp">—</span>
+        </div>
+        <div class="ratio-track">
+          <div id="modal-ratio-fill" class="ratio-fill"></div>
+        </div>
+        <p class="status-subtext" id="modal-ratio-note">—</p>
+      </div>
+
+      <div id="modal-fields-grid" class="detail-grid"></div>
+
+      <div class="modal-footer">
+        <div class="status-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-prev-record" onclick="stepRecordModal(-1)">السجل السابق</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-next-record" onclick="stepRecordModal(1)">السجل التالي</button>
+        </div>
+        <div class="status-actions">
+          <span id="copy-feedback" class="status-subtext" style="margin:0;"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-record" onclick="copyCurrentRecord()">
+            <i data-lucide="copy" class="icon-inline" aria-hidden="true"></i>
+            <span>نسخ بيانات السجل</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const CSV_URL = './eskan.csv';
+    const CACHE_NAME = 'eskan-baqliya-cache-v1';
+
+    const CANONICAL_COLUMNS = [
+      { key: 'م', label: 'م', type: 'number', searchable: true },
+      { key: 'الناحية', label: 'الناحية', type: 'string', searchable: true },
+      { key: 'النوع', label: 'النوع', type: 'string', searchable: true },
+      { key: 'الوقف', label: 'الوقف', type: 'string', searchable: true },
+      { key: 'الصفحة', label: 'الصفحة', type: 'number', searchable: true },
+      { key: 'الجريدة', label: 'الجريدة', type: 'number', searchable: true },
+      { key: 'الحوض', label: 'الحوض', type: 'string', searchable: true },
+      { key: 'اسم المستأجر', label: 'اسم المستأجر', type: 'string', searchable: true },
+      { key: 'المساحة', label: 'المساحة', type: 'number', searchable: false },
+      { key: 'الأجرة الشهرية', label: 'الأجرة الشهرية', type: 'number', searchable: false },
+      { key: 'متأخرات', label: 'متأخرات', type: 'number', searchable: false },
+      { key: 'الأجرة السنوية', label: 'الأجرة السنوية', type: 'number', searchable: false },
+      { key: 'سعر المتر', label: 'سعر المتر', type: 'number', searchable: false }
+    ];
+
+    const appState = {
+      records: [],
+      filtered: [],
+      headers: [],
+      sourceMode: 'none',
+      loadedAt: null,
+      rawCsvText: '',
+      theme: 'light',
+      view: 'table',
+      numberMode: 'raw',
+      sortCol: 'م',
+      sortDir: 'asc',
+      activeRecordIndex: -1,
+      chartInstances: {},
+      filters: {
+        search: '',
+        nahiya: '',
+        type: '',
+        waqf: '',
+        hod: '',
+        arrears: 'all',
+        minArea: '',
+        maxArea: '',
+        minAnnual: '',
+        maxAnnual: '',
+        minMeter: '',
+        maxMeter: ''
+      }
+    };
+
+    function normalizeHeader(str) {
+      return String(str || '')
+        .replace(/^\uFEFF/, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseNumeric(raw) {
+      const cleaned = String(raw == null ? '' : raw)
+        .replace(/[,٬\s]/g, '')
+        .trim();
+      if (!cleaned) return 0;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    /* Clean RFC-4180 compliant Vanilla JS CSV parser with UTF-8 BOM removal */
+    function parseCSV(text) {
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter(function (r) {
+        return r.some(function (cell) {
+          return String(cell).trim() !== '';
+        });
+      });
+    }
+
+    function buildRecordsFromCsv(csvText) {
+      const matrix = parseCSV(csvText);
+      if (matrix.length < 2) {
+        throw new Error('ملف CSV فارغ أو لا يحتوي على صفوف بيانات بعد الترويسة.');
+      }
+
+      const rawHeaders = matrix[0];
+      const normHeaders = rawHeaders.map(normalizeHeader);
+      const colIndexMap = {};
+
+      CANONICAL_COLUMNS.forEach(function (col) {
+        const idx = normHeaders.indexOf(normalizeHeader(col.key));
+        if (idx !== -1) {
+          colIndexMap[col.key] = idx;
+        }
+      });
+
+      if (Object.keys(colIndexMap).length < 10) {
+        throw new Error('ترويسة الأعمدة في الملف لا تطابق الأعمدة الـ 13 المتوقعة في eskan.csv.');
+      }
+
+      const records = [];
+      for (let r = 1; r < matrix.length; r++) {
+        const cells = matrix[r];
+        const rawObj = {};
+        const numObj = {};
+
+        CANONICAL_COLUMNS.forEach(function (col) {
+          const idx = colIndexMap[col.key];
+          const rawVal = idx !== undefined && cells[idx] !== undefined ? String(cells[idx]).trim() : '';
+          rawObj[col.key] = rawVal;
+          if (col.type === 'number') {
+            numObj[col.key] = parseNumeric(rawVal);
+          }
+        });
+
+        records.push({
+          rowIndex: r,
+          raw: rawObj,
+          num: numObj
+        });
+      }
+
+      return {
+        headers: rawHeaders,
+        records: records
+      };
+    }
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function formatDisplayNumber(rawStr, numVal, isIntegerField) {
+      if (appState.numberMode === 'raw') {
+        return rawStr !== '' ? rawStr : '0';
+      }
+      if (isIntegerField) {
+        return String(Math.round(numVal));
+      }
+      return numVal.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatSummaryNumber(numVal, decimals) {
+      return numVal.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function showToast(message, isError) {
+      const bar = document.getElementById('toast-bar');
+      const msgEl = document.getElementById('toast-message');
+      if (!bar || !msgEl) return;
+      msgEl.textContent = message;
+      bar.classList.toggle('is-error', Boolean(isError));
+      bar.classList.add('is-visible');
+    }
+
+    function hideToast() {
+      const bar = document.getElementById('toast-bar');
+      if (bar) bar.classList.remove('is-visible');
+    }
+
+    function setStatusUI(mode, title, detail, showFallback) {
+      const panel = document.getElementById('status-panel');
+      const badge = document.getElementById('status-badge');
+      const titleEl = document.getElementById('status-title');
+      const detailEl = document.getElementById('status-detail');
+      const fallbackEl = document.getElementById('local-fallback-zone');
+      const clearBtn = document.getElementById('btn-clear-cache');
+
+      if (!panel || !badge || !titleEl || !detailEl) return;
+
+      panel.classList.remove('is-loading', 'is-error', 'is-ready');
+      badge.classList.remove('is-ok', 'is-err');
+
+      if (mode === 'loading') {
+        panel.classList.add('is-loading');
+        badge.textContent = 'جاري التحميل…';
+      } else if (mode === 'error') {
+        panel.classList.add('is-error');
+        badge.classList.add('is-err');
+        badge.textContent = 'تعذر التحميل التلقائي';
+      } else if (mode === 'ready') {
+        panel.classList.add('is-ready');
+        badge.classList.add('is-ok');
+        badge.textContent = appState.sourceMode === 'network'
+          ? 'محدث من الخادم'
+          : (appState.sourceMode === 'cache' ? 'نسخة مخبأة (Offline-first)' : 'ملف محلي');
+      }
+
+      titleEl.textContent = title;
+      detailEl.textContent = detail;
+
+      if (fallbackEl) {
+        fallbackEl.style.display = showFallback ? 'grid' : 'none';
+      }
+      if (clearBtn) {
+        clearBtn.style.display = appState.records.length > 0 ? 'inline-flex' : 'none';
+      }
+    }
+
+    async function writeToCacheStorage(csvText) {
+      try {
+        if ('caches' in window) {
+          const cache = await caches.open(CACHE_NAME);
+          const response = new Response(csvText, {
+            headers: {
+              'Content-Type': 'text/csv; charset=utf-8',
+              'X-Cached-At': new Date().toISOString()
+            }
+          });
+          await cache.put(CSV_URL, response);
+        }
+      } catch (_err) {
+        /* Cache Storage unavailable in opaque/file origin */
+      }
+    }
+
+    async function readFromCacheStorage() {
+      try {
+        if ('caches' in window) {
+          const cache = await caches.open(CACHE_NAME);
+          const match = await cache.match(CSV_URL);
+          if (match) {
+            const text = await match.text();
+            const cachedAt = match.headers.get('X-Cached-At') || '';
+            return { text: text, cachedAt: cachedAt };
+          }
+        }
+      } catch (_err) {
+        /* Ignore */
+      }
+      return null;
+    }
+
+    async function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') {
+        return;
+      }
+      try {
+        const payload = {
+          theme: appState.theme,
+          view: appState.view,
+          numberMode: appState.numberMode,
+          sortCol: appState.sortCol,
+          sortDir: appState.sortDir,
+          filters: appState.filters
+        };
+        if (appState.rawCsvText && appState.rawCsvText.length < 180000) {
+          payload.cachedCsv = appState.rawCsvText;
+          payload.sourceMode = appState.sourceMode;
+          payload.loadedAt = appState.loadedAt;
+        }
+        await window.notebookAppApi.setAppState(payload);
+      } catch (_err) {
+        /* Non-blocking */
+      }
+    }
+
+    async function loadCsvFromNetwork(bypassCache) {
+      setStatusUI(
+        'loading',
+        'جاري تحميل السجل من ./eskan.csv…',
+        'يتم الاتصال بملف البيانات الخارجي وتحليل الأعمدة الـ 13.'
+      );
+
+      try {
+        const fetchOpts = bypassCache ? { cache: 'reload' } : { cache: 'no-cache' };
+        const res = await fetch(CSV_URL, fetchOpts);
+        if (!res.ok) {
+          throw new Error(`استجاب الخادم برمز الحالة (${res.status})`);
+        }
+        const buffer = await res.arrayBuffer();
+        const decoder = new TextDecoder('utf-8');
+        const text = decoder.decode(buffer);
+        applyLoadedCsv(text, 'network', new Date().toISOString());
+        await writeToCacheStorage(text);
+        await persistAppState();
+        return true;
+      } catch (err) {
+        const cached = await readFromCacheStorage();
+        if (cached && cached.text && !bypassCache) {
+          try {
+            applyLoadedCsv(cached.text, 'cache', cached.cachedAt || new Date().toISOString());
+            showToast('تعذر الاتصال بالخادم؛ تم استرجاع آخر نسخة مخبأة محلياً في Cache Storage.', false);
+            return true;
+          } catch (_cacheErr) {
+            /* Fall through to error UI */
+          }
+        }
+
+        const reason = err && err.message ? err.message : 'فشل الاتصال بالملف';
+        setStatusUI(
+          'error',
+          `تعذر قراءة ./eskan.csv (${reason}).`,
+          'تأكد من وجود eskan.csv في نفس مجلد index.html عبر خادم ويب أو GitHub Pages، أو ارفع الملف محلياً بالأسفل للاختبار الفوري.',
+          true
+        );
+        return false;
+      }
+    }
+
+    function applyLoadedCsv(csvText, sourceMode, loadedAtIso) {
+      const parsed = buildRecordsFromCsv(csvText);
+      appState.records = parsed.records;
+      appState.headers = parsed.headers;
+      appState.rawCsvText = csvText;
+      appState.sourceMode = sourceMode;
+      appState.loadedAt = loadedAtIso || new Date().toISOString();
+
+      populateFilterOptions();
+      updateRangeBoundsHint();
+      syncControlValuesFromState();
+      applyFiltersAndRender();
+
+      const exportBtn = document.getElementById('btn-export-csv');
+      const printBtn = document.getElementById('btn-print');
+      if (exportBtn) exportBtn.disabled = false;
+      if (printBtn) printBtn.disabled = false;
+
+      const timeLabel = new Date(appState.loadedAt).toLocaleString('ar-EG');
+      setStatusUI(
+        'ready',
+        `تم تحميل ${appState.records.length} سجلاً (${CANONICAL_COLUMNS.length} عموداً) بنجاح.`,
+        `آخر تحديث: ${timeLabel} · جميع الأسماء والأرقام محفوظة حرفياً كما وردت في الملف.`,
+        false
+      );
+    }
+
+    function refreshFromServer() {
+      loadCsvFromNetwork(true);
+    }
+
+    async function clearOfflineCache(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = 'تأكيد مسح الكاش؟';
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            if (span) span.textContent = 'مسح الكاش المحلي';
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = 'مسح الكاش المحلي';
+
+      try {
+        if ('caches' in window) {
+          await caches.delete(CACHE_NAME);
+        }
+      } catch (_err) {
+        /* Ignore */
+      }
+      appState.rawCsvText = '';
+      await persistAppState();
+      showToast('تم مسح النسخة المخبأة محلياً بنجاح. جاري إعادة الجلب من الخادم…', false);
+      loadCsvFromNetwork(true);
+    }
+
+    function readLocalFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (evt) {
+        try {
+          const text = String(evt.target && evt.target.result ? evt.target.result : '');
+          applyLoadedCsv(text, 'local', new Date().toISOString());
+          await writeToCacheStorage(text);
+          await persistAppState();
+          showToast(`تم استيراد الملف المحلي "${file.name}" وعرض ${appState.records.length} سجلاً بنجاح.`, false);
+        } catch (err) {
+          showToast(`تعذر تحليل الملف "${file.name}": ${err.message}`, true);
+        }
+      };
+      reader.onerror = function () {
+        showToast('حدث خطأ أثناء قراءة الملف المحلي من الجهاز.', true);
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function handleLocalFileSelect(input) {
+      if (input && input.files && input.files[0]) {
+        readLocalFile(input.files[0]);
+        input.value = '';
+      }
+    }
+
+    function handleDragOver(evt) {
+      evt.preventDefault();
+      const zone = document.getElementById('local-fallback-zone');
+      if (zone) zone.classList.add('is-dragover');
+    }
+
+    function handleDragLeave(evt) {
+      evt.preventDefault();
+      const zone = document.getElementById('local-fallback-zone');
+      if (zone) zone.classList.remove('is-dragover');
+    }
+
+    function handleDrop(evt) {
+      evt.preventDefault();
+      const zone = document.getElementById('local-fallback-zone');
+      if (zone) zone.classList.remove('is-dragover');
+      if (evt.dataTransfer && evt.dataTransfer.files && evt.dataTransfer.files[0]) {
+        readLocalFile(evt.dataTransfer.files[0]);
+      }
+    }
+
+    function populateSelect(id, values) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = `<option value="">الكل (${values.length})</option>`;
+      values.forEach(function (val) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        sel.appendChild(opt);
+      });
+      if (values.indexOf(current) !== -1) {
+        sel.value = current;
+      }
+    }
+
+    function uniqueSortedValues(colKey) {
+      const set = new Set();
+      appState.records.forEach(function (rec) {
+        const v = rec.raw[colKey];
+        if (v) set.add(v);
+      });
+      return Array.from(set).sort(function (a, b) {
+        return a.localeCompare(b, 'ar');
+      });
+    }
+
+    function populateFilterOptions() {
+      populateSelect('filter-nahiya', uniqueSortedValues('الناحية'));
+      populateSelect('filter-type', uniqueSortedValues('النوع'));
+      populateSelect('filter-waqf', uniqueSortedValues('الوقف'));
+      populateSelect('filter-hod', uniqueSortedValues('الحوض'));
+    }
+
+    function updateRangeBoundsHint() {
+      if (!appState.records.length) return;
+      const bounds = [
+        { key: 'المساحة', elId: 'bounds-area', unit: 'م²' },
+        { key: 'الأجرة السنوية', elId: 'bounds-annual', unit: 'ج.م' },
+        { key: 'سعر المتر', elId: 'bounds-meter', unit: 'ج.م' }
+      ];
+      bounds.forEach(function (b) {
+        let min = Infinity;
+        let max = -Infinity;
+        appState.records.forEach(function (rec) {
+          const v = rec.num[b.key];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        });
+        const el = document.getElementById(b.elId);
+        if (el) {
+          el.textContent = `${min.toFixed(2)} – ${max.toFixed(2)} ${b.unit}`;
+        }
+      });
+    }
+
+    function readFiltersFromDOM() {
+      const val = function (id) {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
+      appState.filters.search = val('search-input').trim();
+      appState.filters.nahiya = val('filter-nahiya');
+      appState.filters.type = val('filter-type');
+      appState.filters.waqf = val('filter-waqf');
+      appState.filters.hod = val('filter-hod');
+      appState.filters.arrears = val('filter-arrears') || 'all';
+      appState.filters.minArea = val('min-area');
+      appState.filters.maxArea = val('max-area');
+      appState.filters.minAnnual = val('min-annual');
+      appState.filters.maxAnnual = val('max-annual');
+      appState.filters.minMeter = val('min-meter');
+      appState.filters.maxMeter = val('max-meter');
+    }
+
+    function syncControlValuesFromState() {
+      const setVal = function (id, value) {
+        const el = document.getElementById(id);
+        if (el) el.value = value == null ? '' : value;
+      };
+      setVal('search-input', appState.filters.search);
+      setVal('filter-nahiya', appState.filters.nahiya);
+      setVal('filter-type', appState.filters.type);
+      setVal('filter-waqf', appState.filters.waqf);
+      setVal('filter-hod', appState.filters.hod);
+      setVal('filter-arrears', appState.filters.arrears || 'all');
+      setVal('min-area', appState.filters.minArea);
+      setVal('max-area', appState.filters.maxArea);
+      setVal('min-annual', appState.filters.minAnnual);
+      setVal('max-annual', appState.filters.maxAnnual);
+      setVal('min-meter', appState.filters.minMeter);
+      setVal('max-meter', appState.filters.maxMeter);
+      setVal('sort-column', appState.sortCol);
+      setVal('number-mode', appState.numberMode);
+      updateSortDirButtonUI();
+    }
+
+    function handleFilterChange() {
+      readFiltersFromDOM();
+      applyFiltersAndRender();
+      persistAppState();
+    }
+
+    function resetAllFilters() {
+      appState.filters = {
+        search: '',
+        nahiya: '',
+        type: '',
+        waqf: '',
+        hod: '',
+        arrears: 'all',
+        minArea: '',
+        maxArea: '',
+        minAnnual: '',
+        maxAnnual: '',
+        minMeter: '',
+        maxMeter: ''
+      };
+      syncControlValuesFromState();
+      applyFiltersAndRender();
+      persistAppState();
+      showToast('تمت إعادة ضبط جميع الفلاتر وعرض السجل كاملاً.', false);
+    }
+
+    function clearSingleFilter(key) {
+      if (key === 'arrears') {
+        appState.filters.arrears = 'all';
+      } else {
+        appState.filters[key] = '';
+      }
+      syncControlValuesFromState();
+      applyFiltersAndRender();
+      persistAppState();
+    }
+
+    function handleSortDropdownChange() {
+      const sel = document.getElementById('sort-column');
+      if (sel) {
+        appState.sortCol = sel.value;
+        applyFiltersAndRender();
+        persistAppState();
+      }
+    }
+
+    function toggleSortDirection() {
+      appState.sortDir = appState.sortDir === 'asc' ? 'desc' : 'asc';
+      updateSortDirButtonUI();
+      applyFiltersAndRender();
+      persistAppState();
+    }
+
+    function sortByColumn(colKey) {
+      if (appState.sortCol === colKey) {
+        appState.sortDir = appState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        appState.sortCol = colKey;
+        appState.sortDir = 'asc';
+      }
+      const sel = document.getElementById('sort-column');
+      if (sel) sel.value = colKey;
+      updateSortDirButtonUI();
+      applyFiltersAndRender();
+      persistAppState();
+    }
+
+    function updateSortDirButtonUI() {
+      const span = document.getElementById('sort-dir-text');
+      if (span) {
+        span.textContent = appState.sortDir === 'asc' ? 'تصاعدي ▲' : 'تنازلي ▼';
+      }
+    }
+
+    function handleNumberModeChange() {
+      const sel = document.getElementById('number-mode');
+      if (sel) {
+        appState.numberMode = sel.value;
+        renderCurrentViews();
+        persistAppState();
+      }
+    }
+
+    function applyFiltersAndRender() {
+      const f = appState.filters;
+      const q = f.search.toLowerCase();
+
+      const minArea = f.minArea !== '' ? Number(f.minArea) : null;
+      const maxArea = f.maxArea !== '' ? Number(f.maxArea) : null;
+      const minAnnual = f.minAnnual !== '' ? Number(f.minAnnual) : null;
+      const maxAnnual = f.maxAnnual !== '' ? Number(f.maxAnnual) : null;
+      const minMeter = f.minMeter !== '' ? Number(f.minMeter) : null;
+      const maxMeter = f.maxMeter !== '' ? Number(f.maxMeter) : null;
+
+      const filtered = appState.records.filter(function (rec) {
+        if (q) {
+          const hay = [
+            rec.raw['اسم المستأجر'],
+            rec.raw['الحوض'],
+            rec.raw['الناحية'],
+            rec.raw['النوع'],
+            rec.raw['الوقف'],
+            rec.raw['م'],
+            rec.raw['الصفحة'],
+            rec.raw['الجريدة']
+          ].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        if (f.nahiya && rec.raw['الناحية'] !== f.nahiya) return false;
+        if (f.type && rec.raw['النوع'] !== f.type) return false;
+        if (f.waqf && rec.raw['الوقف'] !== f.waqf) return false;
+        if (f.hod && rec.raw['الحوض'] !== f.hod) return false;
+
+        if (f.arrears === 'has' && rec.num['متأخرات'] <= 0) return false;
+        if (f.arrears === 'none' && rec.num['متأخرات'] > 0) return false;
+
+        if (minArea !== null && rec.num['المساحة'] < minArea) return false;
+        if (maxArea !== null && rec.num['المساحة'] > maxArea) return false;
+        if (minAnnual !== null && rec.num['الأجرة السنوية'] < minAnnual) return false;
+        if (maxAnnual !== null && rec.num['الأجرة السنوية'] > maxAnnual) return false;
+        if (minMeter !== null && rec.num['سعر المتر'] < minMeter) return false;
+        if (maxMeter !== null && rec.num['سعر المتر'] > maxMeter) return false;
+
+        return true;
+      });
+
+      const sortMeta = CANONICAL_COLUMNS.find(function (c) {
+        return c.key === appState.sortCol;
+      }) || CANONICAL_COLUMNS[0];
+
+      const dirMult = appState.sortDir === 'asc' ? 1 : -1;
+      filtered.sort(function (a, b) {
+        if (sortMeta.type === 'number') {
+          const diff = a.num[sortMeta.key] - b.num[sortMeta.key];
+          if (diff !== 0) return diff * dirMult;
+          return (a.num['م'] - b.num['م']) * dirMult;
+        }
+        const cmp = a.raw[sortMeta.key].localeCompare(b.raw[sortMeta.key], 'ar');
+        if (cmp !== 0) return cmp * dirMult;
+        return (a.num['م'] - b.num['م']);
+      });
+
+      appState.filtered = filtered;
+      renderActiveChips();
+      renderKPIStrip();
+      renderCurrentViews();
+    }
+
+    function renderActiveChips() {
+      const container = document.getElementById('active-chips');
+      if (!container) return;
+      const f = appState.filters;
+      const chips = [];
+
+      if (f.search) chips.push({ key: 'search', label: `بحث: ${f.search}` });
+      if (f.nahiya) chips.push({ key: 'nahiya', label: `الناحية: ${f.nahiya}` });
+      if (f.type) chips.push({ key: 'type', label: `النوع: ${f.type}` });
+      if (f.waqf) chips.push({ key: 'waqf', label: `الوقف: ${f.waqf}` });
+      if (f.hod) chips.push({ key: 'hod', label: `الحوض: ${f.hod}` });
+      if (f.arrears === 'has') chips.push({ key: 'arrears', label: 'المتأخرات: عليه متأخرات فقط' });
+      if (f.arrears === 'none') chips.push({ key: 'arrears', label: 'المتأخرات: بدون متأخرات' });
+      if (f.minArea !== '') chips.push({ key: 'minArea', label: `المساحة ≥ ${f.minArea}` });
+      if (f.maxArea !== '') chips.push({ key: 'maxArea', label: `المساحة ≤ ${f.maxArea}` });
+      if (f.minAnnual !== '') chips.push({ key: 'minAnnual', label: `الأجرة السنوية ≥ ${f.minAnnual}` });
+      if (f.maxAnnual !== '') chips.push({ key: 'maxAnnual', label: `الأجرة السنوية ≤ ${f.maxAnnual}` });
+      if (f.minMeter !== '') chips.push({ key: 'minMeter', label: `سعر المتر ≥ ${f.minMeter}` });
+      if (f.maxMeter !== '') chips.push({ key: 'maxMeter', label: `سعر المتر ≤ ${f.maxMeter}` });
+
+      if (!chips.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = chips.map(function (c) {
+        return `<button type="button" class="filter-chip" onclick="clearSingleFilter('${c.key}')" title="إزالة الفلتر">
+          <span>${escapeHtml(c.label)}</span>
+          <span aria-hidden="true">×</span>
+        </button>`;
+      }).join('');
+    }
+
+    function computeStats(rows) {
+      let totalArea = 0;
+      let totalMonthly = 0;
+      let totalAnnual = 0;
+      let totalArrears = 0;
+      let arrearsCount = 0;
+      let sumMeter = 0;
+      let minMeter = Infinity;
+      let maxMeter = -Infinity;
+
+      rows.forEach(function (rec) {
+        totalArea += rec.num['المساحة'];
+        totalMonthly += rec.num['الأجرة الشهرية'];
+        totalAnnual += rec.num['الأجرة السنوية'];
+        const arr = rec.num['متأخرات'];
+        totalArrears += arr;
+        if (arr > 0) arrearsCount++;
+        const m = rec.num['سعر المتر'];
+        sumMeter += m;
+        if (m < minMeter) minMeter = m;
+        if (m > maxMeter) maxMeter = m;
+      });
+
+      const count = rows.length;
+      const weightedMeter = totalArea > 0 ? totalAnnual / totalArea : 0;
+      const avgMeter = count > 0 ? sumMeter / count : 0;
+      const arrearsRatio = totalAnnual > 0 ? (totalArrears / totalAnnual) * 100 : 0;
+
+      return {
+        count: count,
+        totalArea: totalArea,
+        totalMonthly: totalMonthly,
+        totalAnnual: totalAnnual,
+        totalArrears: totalArrears,
+        arrearsCount: arrearsCount,
+        weightedMeter: weightedMeter,
+        avgMeter: avgMeter,
+        minMeter: count ? minMeter : 0,
+        maxMeter: count ? maxMeter : 0,
+        arrearsRatio: arrearsRatio
+      };
+    }
+
+    function renderKPIStrip() {
+      const totalAll = appState.records.length;
+      const stats = computeStats(appState.filtered);
+
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      if (!totalAll) {
+        setTxt('kpi-count', '—');
+        setTxt('kpi-count-sub', 'في انتظار تحميل البيانات');
+        return;
+      }
+
+      const pct = ((stats.count / totalAll) * 100).toFixed(1);
+      setTxt('kpi-count', `${stats.count} / ${totalAll}`);
+      setTxt('kpi-count-sub', `يمثل ${pct}% من إجمالي السجل`);
+
+      setTxt('kpi-area', formatSummaryNumber(stats.totalArea, 2));
+      const avgArea = stats.count ? stats.totalArea / stats.count : 0;
+      setTxt('kpi-area-sub', `متوسط السجل: ${formatSummaryNumber(avgArea, 2)} م²`);
+
+      setTxt('kpi-annual', formatSummaryNumber(stats.totalAnnual, 2));
+      setTxt('kpi-monthly-sub', `الأجرة الشهرية: ${formatSummaryNumber(stats.totalMonthly, 2)} ج.م`);
+
+      setTxt('kpi-arrears', formatSummaryNumber(stats.totalArrears, 2));
+      setTxt('kpi-arrears-sub', `${stats.arrearsCount} سجلات متأخرة (${stats.arrearsRatio.toFixed(1)}% من السنوية)`);
+
+      setTxt('kpi-meter', formatSummaryNumber(stats.weightedMeter, 2));
+      setTxt('kpi-meter-sub', `النطاق: ${stats.minMeter.toFixed(2)} – ${stats.maxMeter.toFixed(2)} ج.م`);
+
+      setTxt('footer-stats', `السجلات المعروضة حالياً: ${stats.count} من أصل ${totalAll}`);
+    }
+
+    function renderCurrentViews() {
+      renderTableView();
+      if (appState.view === 'cards') {
+        renderCardsView();
+      } else if (appState.view === 'charts') {
+        renderChartsView();
+      }
+    }
+
+    function renderTableView() {
+      const thead = document.getElementById('table-head');
+      const tbody = document.getElementById('table-body');
+      const tfoot = document.getElementById('table-foot');
+      const summary = document.getElementById('table-summary-line');
+      if (!thead || !tbody || !tfoot) return;
+
+      const headCells = CANONICAL_COLUMNS.map(function (col) {
+        const isSorted = appState.sortCol === col.key;
+        const arrow = isSorted ? (appState.sortDir === 'asc' ? '▲' : '▼') : '⇅';
+        const ariaSort = isSorted ? (appState.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+        return `<th scope="col" aria-sort="${ariaSort}">
+          <button type="button" class="th-sort-btn ${isSorted ? 'is-sorted' : ''}" onclick="sortByColumn('${col.key}')">
+            <span>${escapeHtml(col.label)}</span>
+            <span class="sort-indicator">${arrow}</span>
+          </button>
+        </th>`;
+      }).join('');
+
+      thead.innerHTML = `<tr>${headCells}<th scope="col" class="no-print" style="padding: 0.5rem;">إجراء</th></tr>`;
+
+      if (!appState.records.length) {
+        tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding: 2rem;">لم يتم تحميل بيانات <bdi dir="ltr">eskan.csv</bdi> بعد.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      if (!appState.filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding: 2rem;">لا توجد سجلات مطابقة لمعايير البحث والتصفية الحالية. جرّب إعادة ضبط الفلاتر.</td></tr>`;
+        tfoot.innerHTML = '';
+        if (summary) summary.textContent = '0 سجل مطابق لمعايير التصفية الحالية.';
+        return;
+      }
+
+      const integerCols = { 'م': true, 'الصفحة': true, 'الجريدة': true };
+      const numericDecimalCols = {
+        'المساحة': true,
+        'الأجرة الشهرية': true,
+        'متأخرات': true,
+        'الأجرة السنوية': true,
+        'سعر المتر': true
+      };
+
+      const rowsHtml = appState.filtered.map(function (rec, idx) {
+        const hasArrears = rec.num['متأخرات'] > 0;
+        const cells = CANONICAL_COLUMNS.map(function (col) {
+          const rawVal = rec.raw[col.key];
+          if (col.key === 'اسم المستأجر') {
+            return `<td class="col-tenant">${escapeHtml(rawVal)}</td>`;
+          }
+          if (integerCols[col.key]) {
+            return `<td class="col-num">${escapeHtml(rawVal)}</td>`;
+          }
+          if (numericDecimalCols[col.key]) {
+            const formatted = formatDisplayNumber(rawVal, rec.num[col.key], false);
+            const cls = col.key === 'متأخرات' && hasArrears ? 'col-num col-arrears-high' : 'col-num';
+            return `<td class="${cls}">${escapeHtml(formatted)}</td>`;
+          }
+          return `<td>${escapeHtml(rawVal)}</td>`;
+        }).join('');
+
+        return `<tr class="${hasArrears ? 'has-arrears' : ''}" onclick="openRecordModal(${idx})" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRecordModal(${idx});}">
+          ${cells}
+          <td class="no-print">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openRecordModal(${idx})">التفاصيل</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      tbody.innerHTML = rowsHtml;
+
+      const stats = computeStats(appState.filtered);
+      tfoot.innerHTML = `<tr>
+        <td colspan="8">إجمالي النتائج الحالية (${stats.count} سجل)</td>
+        <td class="col-num">${formatSummaryNumber(stats.totalArea, 2)}</td>
+        <td class="col-num">${formatSummaryNumber(stats.totalMonthly, 2)}</td>
+        <td class="col-num ${stats.totalArrears > 0 ? 'col-arrears-high' : ''}">${formatSummaryNumber(stats.totalArrears, 2)}</td>
+        <td class="col-num">${formatSummaryNumber(stats.totalAnnual, 2)}</td>
+        <td class="col-num">${formatSummaryNumber(stats.weightedMeter, 2)}</td>
+        <td class="no-print"></td>
+      </tr>`;
+
+      if (summary) {
+        summary.textContent = `عرض ${stats.count} من أصل ${appState.records.length} سجلاً · مرتب حسب (${appState.sortCol})`;
+      }
+    }
+
+    function renderCardsView() {
+      const container = document.getElementById('cards-container');
+      const groupSel = document.getElementById('cards-group-by');
+      const summary = document.getElementById('cards-summary-line');
+      if (!container) return;
+
+      if (!appState.filtered.length) {
+        container.innerHTML = `<div class="empty-state">
+          <strong>لا توجد بطاقات للعرض</strong>
+          <p class="section-sub">تأكد من تحميل ملف <bdi dir="ltr">eskan.csv</bdi> أو قم بإعادة ضبط الفلاتر.</p>
+        </div>`;
+        if (summary) summary.textContent = '0 بطاقة';
+        return;
+      }
+
+      const groupBy = groupSel ? groupSel.value : 'الحوض';
+      const groups = new Map();
+
+      appState.filtered.forEach(function (rec, filteredIdx) {
+        const key = groupBy === 'none' ? 'جميع السجلات المطابقة' : (rec.raw[groupBy] || 'غير محدد');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({ rec: rec, idx: filteredIdx });
+      });
+
+      if (summary) {
+        summary.textContent = `عرض ${appState.filtered.length} بطاقة موزعة على ${groups.size} مجموعة`;
+      }
+
+      let html = '';
+      groups.forEach(function (items, groupName) {
+        const groupStats = computeStats(items.map(function (it) { return it.rec; }));
+        html += `<div class="cards-group-block">
+          <div class="section-head">
+            <div>
+              <h2>${escapeHtml(groupName)}</h2>
+              <p class="section-sub">${groupStats.count} سجل · المساحة: ${formatSummaryNumber(groupStats.totalArea, 2)} م² · السنوية: ${formatSummaryNumber(groupStats.totalAnnual, 2)} ج.م · المتأخرات: ${formatSummaryNumber(groupStats.totalArrears, 2)} ج.م</p>
+            </div>
+          </div>
+          <div class="card-grid">
+            ${items.map(function (item) {
+              const rec = item.rec;
+              const hasArr = rec.num['متأخرات'] > 0;
+              const arrText = formatDisplayNumber(rec.raw['متأخرات'], rec.num['متأخرات'], false);
+              const annText = formatDisplayNumber(rec.raw['الأجرة السنوية'], rec.num['الأجرة السنوية'], false);
+              const areaText = formatDisplayNumber(rec.raw['المساحة'], rec.num['المساحة'], false);
+              const meterText = formatDisplayNumber(rec.raw['سعر المتر'], rec.num['سعر المتر'], false);
+              return `<article class="record-card ${hasArr ? 'has-arrears' : ''}" onclick="openRecordModal(${item.idx})" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRecordModal(${item.idx});}">
+                <div>
+                  <div class="record-card-head">
+                    <h3 class="record-card-title">${escapeHtml(rec.raw['اسم المستأجر'])}</h3>
+                    <span class="tag-stamp ${hasArr ? 'is-arrears' : 'is-clear'}">${hasArr ? 'متأخرات' : 'منتظم'}</span>
+                  </div>
+                  <div class="record-card-meta" style="margin-top: 0.45rem;">
+                    <span>م: <strong>${escapeHtml(rec.raw['م'])}</strong></span>
+                    <span>·</span>
+                    <span>${escapeHtml(rec.raw['الناحية'])}</span>
+                    <span>·</span>
+                    <span>${escapeHtml(rec.raw['الحوض'])}</span>
+                    <span>·</span>
+                    <span>${escapeHtml(rec.raw['النوع'])} (${escapeHtml(rec.raw['الوقف'])})</span>
+                  </div>
+                </div>
+                <div class="record-card-stats">
+                  <div>
+                    <span class="mini-stat-label">المساحة (م²)</span>
+                    <span class="mini-stat-val">${escapeHtml(areaText)}</span>
+                  </div>
+                  <div>
+                    <span class="mini-stat-label">الأجرة السنوية (ج.م)</span>
+                    <span class="mini-stat-val">${escapeHtml(annText)}</span>
+                  </div>
+                  <div>
+                    <span class="mini-stat-label">المتأخرات (ج.م)</span>
+                    <span class="mini-stat-val" style="${hasArr ? 'color: var(--error);' : ''}">${escapeHtml(arrText)}</span>
+                  </div>
+                  <div>
+                    <span class="mini-stat-label">سعر المتر (ج.م)</span>
+                    <span class="mini-stat-val">${escapeHtml(meterText)}</span>
+                  </div>
+                </div>
+              </article>`;
+            }).join('')}
+          </div>
+        </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function destroyChart(key) {
+      if (appState.chartInstances[key]) {
+        appState.chartInstances[key].destroy();
+        delete appState.chartInstances[key];
+      }
+    }
+
+    function renderChartsView() {
+      if (typeof Chart === 'undefined') return;
+      const rows = appState.filtered;
+      const subEl = document.getElementById('charts-subtitle');
+      if (subEl) {
+        subEl.textContent = `تحليل فوري مبني على ${rows.length} سجلاً من أصل ${appState.records.length} سجل.`;
+      }
+
+      const c1 = getCssToken('--data-1');
+      const c2 = getCssToken('--data-2');
+      const c3 = getCssToken('--data-3');
+      const c4 = getCssToken('--data-4');
+      const cErr = getCssToken('--error');
+      const ink = getCssToken('--on-surface');
+      const muted = getCssToken('--on-surface-variant');
+      const gridColor = getCssToken('--outline-variant');
+      const fontBody = getCssToken('--font-body');
+
+      Chart.defaults.color = muted;
+      Chart.defaults.font.family = fontBody;
+
+      // 1. By Nahiya: Area & Annual Rent
+      const byNahiya = new Map();
+      rows.forEach(function (rec) {
+        const k = rec.raw['الناحية'] || 'غير محدد';
+        if (!byNahiya.has(k)) byNahiya.set(k, { area: 0, annual: 0 });
+        const acc = byNahiya.get(k);
+        acc.area += rec.num['المساحة'];
+        acc.annual += rec.num['الأجرة السنوية'];
+      });
+      const nahiyaLabels = Array.from(byNahiya.keys());
+
+      destroyChart('nahiya');
+      const ctxNahiya = document.getElementById('chart-nahiya');
+      if (ctxNahiya) {
+        appState.chartInstances.nahiya = new Chart(ctxNahiya, {
+          type: 'bar',
+          data: {
+            labels: nahiyaLabels,
+            datasets: [
+              {
+                label: 'الأجرة السنوية (ج.م)',
+                data: nahiyaLabels.map(function (k) { return Number(byNahiya.get(k).annual.toFixed(2)); }),
+                backgroundColor: c1
+              },
+              {
+                label: 'المساحة الإجمالية (م²)',
+                data: nahiyaLabels.map(function (k) { return Number(byNahiya.get(k).area.toFixed(2)); }),
+                backgroundColor: c2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: ink } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: ink } },
+              y: { grid: { color: gridColor }, ticks: { color: muted } }
+            }
+          }
+        });
+      }
+
+      // 2. By Hod: Annual Rent & Arrears
+      const byHod = new Map();
+      rows.forEach(function (rec) {
+        const k = rec.raw['الحوض'] || 'غير محدد';
+        if (!byHod.has(k)) byHod.set(k, { annual: 0, arrears: 0, area: 0 });
+        const acc = byHod.get(k);
+        acc.annual += rec.num['الأجرة السنوية'];
+        acc.arrears += rec.num['متأخرات'];
+        acc.area += rec.num['المساحة'];
+      });
+      const hodLabels = Array.from(byHod.keys());
+
+      destroyChart('hod');
+      const ctxHod = document.getElementById('chart-hod');
+      if (ctxHod) {
+        appState.chartInstances.hod = new Chart(ctxHod, {
+          type: 'bar',
+          data: {
+            labels: hodLabels,
+            datasets: [
+              {
+                label: 'الأجرة السنوية (ج.م)',
+                data: hodLabels.map(function (k) { return Number(byHod.get(k).annual.toFixed(2)); }),
+                backgroundColor: c3
+              },
+              {
+                label: 'المتأخرات (ج.م)',
+                data: hodLabels.map(function (k) { return Number(byHod.get(k).arrears.toFixed(2)); }),
+                backgroundColor: cErr
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: ink } } },
+            scales: {
+              x: { grid: { color: gridColor }, ticks: { color: muted } },
+              y: { grid: { display: false }, ticks: { color: ink } }
+            }
+          }
+        });
+      }
+
+      // 3. By Type & Waqf breakdown
+      const byTypeWaqf = new Map();
+      rows.forEach(function (rec) {
+        const k = `${rec.raw['النوع']} — ${rec.raw['الوقف']}`;
+        byTypeWaqf.set(k, (byTypeWaqf.get(k) || 0) + 1);
+      });
+      const twLabels = Array.from(byTypeWaqf.keys());
+
+      destroyChart('typeWaqf');
+      const ctxTW = document.getElementById('chart-type-waqf');
+      if (ctxTW) {
+        appState.chartInstances.typeWaqf = new Chart(ctxTW, {
+          type: 'doughnut',
+          data: {
+            labels: twLabels,
+            datasets: [{
+              data: twLabels.map(function (k) { return byTypeWaqf.get(k); }),
+              backgroundColor: [c1, c2, c3, c4, cErr],
+              borderWidth: 1,
+              borderColor: getCssToken('--surface-container-low')
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: ink } }
+            }
+          }
+        });
+      }
+
+      // 4. Average meter price by Hod OR top arrears records
+      const arrearsRows = rows.filter(function (r) { return r.num['متأخرات'] > 0; });
+      destroyChart('arrears');
+      const ctxArr = document.getElementById('chart-arrears');
+      if (ctxArr) {
+        if (arrearsRows.length > 0) {
+          const topArr = arrearsRows.slice().sort(function (a, b) {
+            return b.num['متأخرات'] - a.num['متأخرات'];
+          }).slice(0, 8);
+          appState.chartInstances.arrears = new Chart(ctxArr, {
+            type: 'bar',
+            data: {
+              labels: topArr.map(function (r) { return r.raw['اسم المستأجر']; }),
+              datasets: [
+                {
+                  label: 'المتأخرات (ج.م)',
+                  data: topArr.map(function (r) { return r.num['متأخرات']; }),
+                  backgroundColor: cErr
+                },
+                {
+                  label: 'الأجرة السنوية (ج.م)',
+                  data: topArr.map(function (r) { return r.num['الأجرة السنوية']; }),
+                  backgroundColor: c1
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: ink } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: ink } },
+                y: { grid: { color: gridColor }, ticks: { color: muted } }
+              }
+            }
+          });
+        } else {
+          appState.chartInstances.arrears = new Chart(ctxArr, {
+            type: 'bar',
+            data: {
+              labels: hodLabels,
+              datasets: [{
+                label: 'متوسط سعر المتر الموزون (ج.م / م²)',
+                data: hodLabels.map(function (k) {
+                  const item = byHod.get(k);
+                  return item && item.area > 0 ? Number((item.annual / item.area).toFixed(2)) : 0;
+                }),
+                backgroundColor: c4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: ink } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: ink } },
+                y: { grid: { color: gridColor }, ticks: { color: muted } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function switchView(viewName) {
+      appState.view = viewName;
+      ['table', 'cards', 'charts'].forEach(function (v) {
+        const sec = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        const active = v === viewName;
+        if (sec) sec.classList.toggle('is-active', active);
+        if (tab) {
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+      });
+
+      if (viewName === 'cards') {
+        renderCardsView();
+      } else if (viewName === 'charts') {
+        renderChartsView();
+      }
+      persistAppState();
+    }
+
+    function openRecordModal(filteredIndex) {
+      const rec = appState.filtered[filteredIndex];
+      if (!rec) return;
+      appState.activeRecordIndex = filteredIndex;
+
+      const modal = document.getElementById('record-modal');
+      const kicker = document.getElementById('modal-kicker');
+      const title = document.getElementById('modal-title');
+      const fieldsGrid = document.getElementById('modal-fields-grid');
+      const ratioPctEl = document.getElementById('modal-ratio-pct');
+      const badgeEl = document.getElementById('modal-arrears-badge');
+      const fillEl = document.getElementById('modal-ratio-fill');
+      const noteEl = document.getElementById('modal-ratio-note');
+      const copyFeedback = document.getElementById('copy-feedback');
+      const prevBtn = document.getElementById('btn-prev-record');
+      const nextBtn = document.getElementById('btn-next-record');
+
+      if (!modal || !fieldsGrid) return;
+
+      if (copyFeedback) copyFeedback.textContent = '';
+      if (kicker) kicker.textContent = `السجل رقم ${rec.raw['م']} · ${rec.raw['الناحية']} · ${rec.raw['الحوض']}`;
+      if (title) title.textContent = rec.raw['اسم المستأجر'];
+
+      const arrears = rec.num['متأخرات'];
+      const annual = rec.num['الأجرة السنوية'];
+      const monthly = rec.num['الأجرة الشهرية'];
+      const ratio = annual > 0 ? (arrears / annual) * 100 : 0;
+      const monthsEq = monthly > 0 ? arrears / monthly : 0;
+
+      if (ratioPctEl) ratioPctEl.textContent = `${ratio.toFixed(2)}%`;
+      if (badgeEl) {
+        badgeEl.textContent = arrears > 0 ? 'عليه متأخرات' : 'بدون متأخرات';
+        badgeEl.className = `tag-stamp ${arrears > 0 ? 'is-arrears' : 'is-clear'}`;
+      }
+      if (fillEl) {
+        const clampedWidth = arrears > 0 ? Math.min(100, Math.max(4, ratio)) : 100;
+        fillEl.style.width = `${clampedWidth}%`;
+        fillEl.className = `ratio-fill ${arrears > 0 ? '' : 'is-clear'}`;
+      }
+      if (noteEl) {
+        noteEl.textContent = arrears > 0
+          ? `قيمة المتأخرات (${rec.raw['متأخرات']} ج.م) تعادل نحو ${monthsEq.toFixed(1)} شهراً من الأجرة الشهرية (${(ratio / 100).toFixed(2)} سنة إيجارية).`
+          : 'السجل خالٍ من المتأخرات (0.0 ج.م) ومنتظم السداد.';
+      }
+
+      fieldsGrid.innerHTML = CANONICAL_COLUMNS.map(function (col) {
+        const val = rec.raw[col.key];
+        const isWide = col.key === 'اسم المستأجر';
+        const isMono = col.type === 'number';
+        return `<div class="detail-item ${isWide ? 'is-wide' : ''}">
+          <span class="detail-item-label">${escapeHtml(col.label)}</span>
+          <span class="detail-item-value ${isMono ? 'is-mono' : ''}">${escapeHtml(val)}</span>
+        </div>`;
+      }).join('');
+
+      if (prevBtn) prevBtn.disabled = filteredIndex <= 0;
+      if (nextBtn) nextBtn.disabled = filteredIndex >= appState.filtered.length - 1;
+
+      modal.classList.add('is-open');
+    }
+
+    function closeRecordModal() {
+      const modal = document.getElementById('record-modal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    function handleModalBackdropClick(evt) {
+      if (evt.target && evt.target.id === 'record-modal') {
+        closeRecordModal();
+      }
+    }
+
+    function stepRecordModal(delta) {
+      const nextIdx = appState.activeRecordIndex + delta;
+      if (nextIdx >= 0 && nextIdx < appState.filtered.length) {
+        openRecordModal(nextIdx);
+      }
+    }
+
+    async function copyCurrentRecord() {
+      const rec = appState.filtered[appState.activeRecordIndex];
+      const feedback = document.getElementById('copy-feedback');
+      if (!rec) return;
+
+      const annual = rec.num['الأجرة السنوية'];
+      const arrears = rec.num['متأخرات'];
+      const ratio = annual > 0 ? ((arrears / annual) * 100).toFixed(2) : '0.00';
+
+      const lines = CANONICAL_COLUMNS.map(function (col) {
+        return `${col.label}: ${rec.raw[col.key]}`;
+      });
+      lines.push(`نسبة المتأخرات إلى الأجرة السنوية: ${ratio}%`);
+      const text = lines.join('\n');
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        if (feedback) feedback.textContent = 'تم نسخ بيانات السجل كاملة إلى الحافظة.';
+      } catch (_err) {
+        if (feedback) feedback.textContent = 'تعذر النسخ التلقائي؛ يرجى تحديد النص يدوياً.';
+      }
+    }
+
+    function csvEscapeCell(val) {
+      const s = String(val == null ? '' : val);
+      if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function exportFilteredCsv() {
+      if (!appState.filtered.length) {
+        showToast('لا توجد سجلات مطابقة لتصديرها.', true);
+        return;
+      }
+
+      const headerLine = CANONICAL_COLUMNS.map(function (c) {
+        return csvEscapeCell(c.label);
+      }).join(',');
+
+      const bodyLines = appState.filtered.map(function (rec) {
+        return CANONICAL_COLUMNS.map(function (c) {
+          return csvEscapeCell(rec.raw[c.key]);
+        }).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headerLine].concat(bodyLines).join('\r\n');
+      const filename = `eskan_baqliya_filtered_${appState.filtered.length}.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      showToast(`تم تصدير ${appState.filtered.length} سجلاً إلى ملف ${filename}.`, false);
+    }
+
+    function printReport() {
+      if (appState.view !== 'table') {
+        switchView('table');
+      }
+      window.print();
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      const btn = document.getElementById('btn-theme-toggle');
+      const label = document.getElementById('theme-label');
+      const icon = document.getElementById('theme-icon');
+      if (btn) btn.setAttribute('aria-pressed', appState.theme === 'dark' ? 'true' : 'false');
+      if (label) label.textContent = appState.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+      if (icon) {
+        icon.setAttribute('data-lucide', appState.theme === 'dark' ? 'sun' : 'moon');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+      if (appState.view === 'charts' && appState.records.length) {
+        renderChartsView();
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+      persistAppState();
+    }
+
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      document.addEventListener('keydown', function (evt) {
+        const modal = document.getElementById('record-modal');
+        if (modal && modal.classList.contains('is-open')) {
+          if (evt.key === 'Escape') {
+            closeRecordModal();
+          } else if (evt.key === 'ArrowRight') {
+            stepRecordModal(-1);
+          } else if (evt.key === 'ArrowLeft') {
+            stepRecordModal(1);
+          }
+        }
+      });
+
+      let savedState = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          savedState = await window.notebookAppApi.getAppState();
+        } catch (_err) {
+          savedState = null;
+        }
+      }
+
+      if (savedState && typeof savedState === 'object') {
+        if (savedState.theme) applyTheme(savedState.theme);
+        if (savedState.numberMode) appState.numberMode = savedState.numberMode;
+        if (savedState.sortCol) appState.sortCol = savedState.sortCol;
+        if (savedState.sortDir) appState.sortDir = savedState.sortDir;
+        if (savedState.filters) {
+          appState.filters = Object.assign({}, appState.filters, savedState.filters);
+        }
+        if (savedState.view) {
+          switchView(savedState.view);
+        }
+      }
+
+      const loaded = await loadCsvFromNetwork(false);
+      if (!loaded && savedState && savedState.cachedCsv) {
+        try {
+          applyLoadedCsv(
+            savedState.cachedCsv,
+            savedState.sourceMode || 'cache',
+            savedState.loadedAt || new Date().toISOString()
+          );
+          showToast('تم استرجاع بيانات CSV المحفوظة في الجلسة السابقة.', false);
+        } catch (_err) {
+          /* Ignore invalid saved CSV */
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
