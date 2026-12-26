@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="charter">
+  <title>سجل إسكان قرية البقلية — مستكشف بيانات المستأجرين والأوقاف</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Charter palette tokens */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+      --error-container: #f9e8e8;
+
+      /* Title band tokens (Light Charter) */
+      --title-band-bg: #14213d;
+      --title-band-fg: #f7f4ec;
+      --title-band-lede: #d4d8e2;
+      --title-band-accent: #dfd0b4;
+      --title-band-btn-bg: #223254;
+      --title-band-btn-border: #b08d57;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      /* Fonts */
+      --font-headline: 'Amiri', 'IBM Plex Sans Arabic', 'Tahoma', serif;
+      --font-body: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      --font-label: 'IBM Plex Sans Arabic', 'IBM Plex Mono', monospace;
+      --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --shadow-overlay: 0 12px 32px rgba(20, 33, 61, 0.22);
+      --backdrop-tint: rgba(20, 33, 61, 0.48);
+      --print-bg: #ffffff;
+      --print-fg: #000000;
+      --print-navy: #14213d;
+      --print-border: #888888;
+
+      /* 3. Shared semantic, focus, type scale, spacing, motion */
+      --positive: #2d5a4a;
+      --warning: #8a6a35;
+      --focus: #14213d;
+
+      --display-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #10172a;
+      --surface-container-low: #1a2338;
+      --surface-container: #202b44;
+      --surface-container-high: #273350;
+
+      --on-surface: #ece6d8;
+      --on-surface-variant: #a9afbd;
+
+      --outline: #c9ad7a;
+      --outline-variant: #32405e;
+
+      --primary: #c2cbe0;
+      --on-primary: #14213d;
+      --primary-container: #283654;
+      --on-primary-container: #ece6d8;
+      --secondary: #8fb3a3;
+      --tertiary: #c9ad7a;
+      --error: #f28b82;
+      --on-error: #14213d;
+      --error-container: #3b2025;
+
+      --title-band-bg: #1e2943;
+      --title-band-fg: #ece6d8;
+      --title-band-lede: #b8bfd0;
+      --title-band-accent: #c9ad7a;
+      --title-band-btn-bg: #273556;
+      --title-band-btn-border: #c9ad7a;
+
+      --data-1: #c2cbe0;
+      --data-2: #c9ad7a;
+      --data-3: #8fb3a3;
+      --data-4: #7b9cc4;
+      --data-context: #4a5775;
+
+      --positive: #8fb3a3;
+      --warning: #c9ad7a;
+      --focus: #c9ad7a;
+      --shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --backdrop-tint: rgba(6, 10, 20, 0.72);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Title Band (Charter treatment #1 & #2) */
+    .title-band {
+      background: var(--title-band-bg);
+      color: var(--title-band-fg);
+      border-bottom: 3px solid var(--outline);
+      padding: var(--space-lg) var(--space-lg) var(--space-lg);
+    }
+
+    .title-band-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .eyebrow-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--title-band-accent);
+      margin-bottom: var(--space-xs);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--title-band-fg);
+      border-bottom: 1px solid var(--outline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .title-band .lede {
+      margin: var(--space-sm) 0 0;
+      color: var(--title-band-lede);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--title-band-btn-bg);
+      color: var(--title-band-fg);
+      border: 1px solid var(--title-band-btn-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-header:hover {
+      background: var(--outline);
+      color: var(--on-primary);
+    }
+    .btn-header.is-active {
+      background: var(--outline);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* KPI Statement Strip (Charter treatment #3 & #4) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-inline: var(--hairline);
+      border-bottom: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .figure-card.is-alert {
+      border-top-color: var(--error);
+    }
+
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.65rem, 1.35rem + 0.8vw, 2.15rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .figure-card.is-alert .figure-value {
+      color: var(--error);
+    }
+
+    .figure-sub {
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .figure-card.is-alert .figure-sub {
+      color: var(--error);
+    }
+
+    /* Live Status Bar */
+    .live-status-bar {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-inline-start: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .live-stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .live-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .live-stat-pill strong {
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--primary);
+    }
+
+    .arrears-quick-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--error-container);
+      color: var(--error);
+      border: 1px solid var(--error);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .arrears-quick-btn:hover,
+    .arrears-quick-btn.is-active {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Section Heads (Charter treatment #5) */
+    .section-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .section-head-note {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Search & Filter Workspace */
+    .filter-primary-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr)) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .input-control, .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-inline-end: var(--space-lg);
+      cursor: pointer;
+    }
+
+    .input-control:focus, .select-control:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--focus);
+    }
+
+    .filter-secondary-row {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .range-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .range-sep {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: opacity var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .active-chips-row {
+      margin-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    .filter-chip button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 24px;
+      min-height: 24px;
+    }
+
+    /* View Mode Toolbar */
+    .workspace-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--brass-rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .view-tab-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .view-tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .view-tab-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .sort-inline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Data Table (Charter natural habitat) */
+    .table-frame {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      position: relative;
+    }
+
+    table.registry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: right;
+    }
+
+    table.registry-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: 2px solid var(--outline);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    table.registry-table thead th:hover {
+      background: var(--surface-container);
+    }
+
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sort-indicator {
+      font-size: 0.7rem;
+      color: var(--tertiary);
+      min-width: 12px;
+      display: inline-block;
+    }
+
+    table.registry-table tbody tr {
+      border-bottom: var(--hairline);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    table.registry-table tbody tr:hover {
+      background: var(--primary-container);
+    }
+
+    table.registry-table tbody tr.has-arrears {
+      background: var(--error-container);
+    }
+
+    table.registry-table tbody tr.has-arrears:hover {
+      background: var(--surface-container-high);
+    }
+
+    table.registry-table td {
+      padding: 0.65rem var(--space-sm);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    table.registry-table td.col-tenant {
+      white-space: normal;
+      min-width: 185px;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    table.registry-table td.num-cell,
+    table.registry-table th.num-col {
+      font-variant-numeric: tabular-nums lining-nums;
+      direction: ltr;
+      text-align: left;
+    }
+
+    table.registry-table td.arrears-val {
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    table.registry-table tfoot td {
+      background: var(--surface-container);
+      border-top: var(--brass-rule);
+      font-weight: 700;
+      padding: var(--space-sm);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Stamp Badges (Squared Charter tags) */
+    .stamp {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      background: transparent;
+      white-space: nowrap;
+    }
+    .stamp-navy {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .stamp-green {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+    .stamp-error {
+      border-color: var(--error);
+      color: var(--error);
+      background: var(--error-container);
+    }
+
+    /* Card Grid View */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    .record-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      height: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .record-card:hover {
+      background: var(--primary-container);
+      transform: translateY(-1px);
+    }
+
+    .record-card.has-arrears {
+      border-top-color: var(--error);
+      background: var(--error-container);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .card-tenant-name {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    .card-serial {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    .card-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .card-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs) var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    @container (max-width: 260px) {
+      .card-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-metric-label {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .card-metric-val {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 700;
+      font-size: 0.95rem;
+      direction: ltr;
+      text-align: right;
+    }
+
+    /* Analytics / Charts View */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .chart-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .chart-hint {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    .chart-box {
+      min-height: 270px;
+      width: 100%;
+      position: relative;
+    }
+
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .bar-row-btn {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .bar-row-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline-variant);
+    }
+
+    .bar-row-btn.is-selected {
+      background: var(--primary-container);
+      border-color: var(--outline);
+    }
+
+    .bar-row-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    .bar-row-label {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .bar-row-nums {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      direction: ltr;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Arrears Focus Table inside Charts View */
+    .arrears-spotlight {
+      grid-column: 1 / -1;
+      border-top-color: var(--error);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      padding: var(--space-xl);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-tint);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-overlay);
+      width: min(760px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: var(--surface-container);
+      border-bottom: var(--brass-rule);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: var(--space-md);
+    }
+
+    .modal-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .modal-close-btn {
+      min-width: 44px;
+      min-height: 44px;
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface);
+      font-size: 1.25rem;
+    }
+    .modal-close-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .modal-body {
+      padding: var(--space-lg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .detail-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .detail-kv-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .detail-kv-label {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .detail-kv-val {
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums lining-nums;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .detail-raw-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      direction: ltr;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .modal-analysis-box {
+      background: var(--surface-container);
+      border-inline-start: 3px solid var(--outline);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+
+    .modal-analysis-box.is-arrears {
+      background: var(--error-container);
+      border-inline-start-color: var(--error);
+    }
+
+    .modal-footer {
+      border-top: var(--hairline);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Technical Deployment Guide Section */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .code-block {
+      background: var(--background);
+      border: var(--hairline);
+      border-inline-start: 3px solid var(--primary);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface);
+      white-space: pre;
+    }
+
+    .footer-source {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hidden-view {
+      display: none !important;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .filter-primary-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .filter-primary-row .search-field {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .title-band {
+        padding: var(--space-md);
+      }
+      .title-band-inner {
+        grid-template-columns: 1fr;
+      }
+      .utility-actions {
+        justify-content: flex-start;
+      }
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .filter-primary-row {
+        grid-template-columns: 1fr;
+      }
+      .section-panel {
+        padding: var(--space-md);
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: var(--print-bg);
+        color: var(--print-fg);
+      }
+      .title-band {
+        background: var(--print-navy) !important;
+        color: var(--print-bg) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .utility-actions,
+      .filter-panel-no-print,
+      .workspace-toolbar,
+      .arrears-quick-btn,
+      #modal-backdrop,
+      #guide-section {
+        display: none !important;
+      }
+      .table-frame {
+        overflow: visible !important;
+        border: 1px solid var(--print-border);
+      }
+      table.registry-table {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div>
+        <div class="eyebrow-tag">سجل الأوقاف والإسكان · بيانات موثقة بالكامل (100 سجل × 13 عموداً)</div>
+        <h1>مستكشف بيانات إسكان قرية البقلية</h1>
+        <p class="lede">
+          لوحة بيانات تفاعلية شاملة لسجل مستأجري أراضي ومباني أوقاف فاطمة هانم وزينب هانم في نواحي البقلية وكفر الامشوطي وعزبة التسعين، تعمل محلياً دون اتصال وتتيح البحث الفوري والتصفية والفرز والتصدير.
+        </p>
+      </div>
+      <div class="utility-actions">
+        <button type="button" id="btn-precision-toggle" class="btn-header" onclick="togglePrecisionMode()">
+          <span id="precision-label">العرض: أرقام منسقة</span>
+        </button>
+        <button type="button" id="btn-theme-toggle" class="btn-header" onclick="toggleThemeMode()">
+          <span id="theme-label">الوضع الليلي</span>
+        </button>
+        <button type="button" class="btn-header" onclick="exportFilteredCsv()">
+          <span>تصدير CSV</span>
+        </button>
+        <button type="button" class="btn-header" onclick="printRegistryReport()">
+          <span>طباعة التقرير</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Top KPI Statement Cards -->
+    <section aria-label="المؤشرات الكلية للسجل">
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>إجمالي السجلات</span>
+            <span class="stamp stamp-navy">م 1–100</span>
+          </div>
+          <div class="figure-value" id="kpi-count">100</div>
+          <div class="figure-sub" id="kpi-count-sub">من أصل 100 سجل في المصدر (100%)</div>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>المساحة الكلية (م²)</span>
+            <span class="stamp">المصدر: 27,342.24</span>
+          </div>
+          <div class="figure-value" id="kpi-area">27,342.24</div>
+          <div class="figure-sub" id="kpi-area-sub">100.0% من إجمالي المساحة</div>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>الأجرة الشهرية</span>
+            <span class="stamp">المصدر: 5,442.65</span>
+          </div>
+          <div class="figure-value" id="kpi-monthly">5,442.65</div>
+          <div class="figure-sub" id="kpi-monthly-sub">متوسط السجل: 54.43</div>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>الأجرة السنوية</span>
+            <span class="stamp stamp-green">المصدر: 65,311.80</span>
+          </div>
+          <div class="figure-value" id="kpi-annual">65,311.80</div>
+          <div class="figure-sub" id="kpi-annual-sub">متوسط سعر المتر الموزون: 2.39</div>
+        </article>
+
+        <article class="figure-card is-alert">
+          <div class="figure-label">
+            <span>إجمالي المتأخرات</span>
+            <span class="stamp stamp-error">4 سجلات فقط</span>
+          </div>
+          <div class="figure-value" id="kpi-arrears">37,533.40</div>
+          <div class="figure-sub" id="kpi-arrears-sub">تتركز كلياً في البقلية / فاطمة هانم / فضاء</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Dynamic Live Statistics Bar -->
+    <section class="live-status-bar" aria-live="polite">
+      <div class="live-stats-group">
+        <span class="live-stat-pill">النتائج المطابقة: <strong id="live-count">100</strong> سجل</span>
+        <span class="live-stat-pill">مساحة النطاق: <strong id="live-area">27,342.24</strong> م²</span>
+        <span class="live-stat-pill">سنوية النطاق: <strong id="live-annual">65,311.80</strong></span>
+        <span class="live-stat-pill">متأخرات النطاق: <strong id="live-arrears">37,533.40</strong></span>
+        <span class="live-stat-pill">متوسط سعر المتر: <strong id="live-avg-rate">2.39</strong></span>
+      </div>
+      <div>
+        <button type="button" id="btn-arrears-shortcut" class="arrears-quick-btn" onclick="toggleArrearsShortcut()">
+          عرض سجلات المتأخرات الأربعة فقط (37,533.40)
+        </button>
+      </div>
+    </section>
+
+    <!-- Search & Multi-Faceted Filter Panel -->
+    <section class="section-panel filter-panel-no-print" aria-label="البحث والتصفية المتقدمة">
+      <div class="section-head">
+        <div>
+          <h2>البحث الفوري والتصفية متعددة الأبعاد</h2>
+          <p class="section-head-note">ادمج فلاتر الناحية والنوع والوقف والحوض وحالة المتأخرات مع نطاقات المساحة والأجرة وسعر المتر.</p>
+        </div>
+        <button type="button" class="btn-secondary" onclick="resetAllFilters()">إعادة ضبط جميع الفلاتر</button>
+      </div>
+
+      <div class="filter-primary-row">
+        <div class="field-group search-field">
+          <label class="field-label" for="search-input">بحث فوري شامل (المستأجر، الحوض، الناحية، النوع، الوقف، م، الصفحة، الجريدة)</label>
+          <input type="search" id="search-input" class="input-control" placeholder="ابحث بالاسم أو الحوض أو الرقم التسلسلي..." oninput="applyFilters()">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-nahiya">الناحية</label>
+          <select id="filter-nahiya" class="select-control" onchange="applyFilters()">
+            <option value="">الكل (3 نواحٍ)</option>
+            <option value="البقلية">البقلية</option>
+            <option value="كفر الامشوطي">كفر الامشوطي</option>
+            <option value="عزبة التسعين">عزبة التسعين</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-type">النوع</label>
+          <select id="filter-type" class="select-control" onchange="applyFilters()">
+            <option value="">الكل (4 أنواع)</option>
+            <option value="فضاء">فضاء</option>
+            <option value="مقابل">مقابل</option>
+            <option value="مقابل انتفاع">مقابل انتفاع</option>
+            <option value="مباني">مباني</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-waqf">الوقف</label>
+          <select id="filter-waqf" class="select-control" onchange="applyFilters()">
+            <option value="">الكل (وقفان)</option>
+            <option value="فاطمة هانم">فاطمة هانم</option>
+            <option value="زينب هانم">زينب هانم</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-hod">الحوض</label>
+          <select id="filter-hod" class="select-control" onchange="applyFilters()">
+            <option value="">الكل (5 أحواض)</option>
+            <option value="الحكر القديم">الحكر القديم</option>
+            <option value="الربع البحري">الربع البحري</option>
+            <option value="داير الناحية">داير الناحية</option>
+            <option value="العلو البحري">العلو البحري</option>
+            <option value="التربة">التربة</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-arrears">حالة المتأخرات</label>
+          <select id="filter-arrears" class="select-control" onchange="applyFilters()">
+            <option value="all">الكل (100)</option>
+            <option value="has">عليه متأخرات فقط (4)</option>
+            <option value="none">مسدد / بدون متأخرات (96)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <button type="button" id="btn-toggle-ranges" class="btn-secondary" onclick="toggleRangeRow()">نطاقات رقمية ▾</button>
+        </div>
+      </div>
+
+      <div id="range-filters-row" class="filter-secondary-row hidden-view">
+        <div class="field-group">
+          <label class="field-label" for="min-area">نطاق المساحة (26.00 – 1,186.60)</label>
+          <div class="range-pair">
+            <input type="number" step="any" id="min-area" class="input-control" placeholder="من" oninput="applyFilters()">
+            <span class="range-sep">إلى</span>
+            <input type="number" step="any" id="max-area" class="input-control" placeholder="إلى" oninput="applyFilters()">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="min-annual">نطاق الأجرة السنوية (10.20 – 4,164.00)</label>
+          <div class="range-pair">
+            <input type="number" step="any" id="min-annual" class="input-control" placeholder="من" oninput="applyFilters()">
+            <span class="range-sep">إلى</span>
+            <input type="number" step="any" id="max-annual" class="input-control" placeholder="إلى" oninput="applyFilters()">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="min-rate">نطاق سعر المتر (0.21 – 3.67)</label>
+          <div class="range-pair">
+            <input type="number" step="any" id="min-rate" class="input-control" placeholder="من" oninput="applyFilters()">
+            <span class="range-sep">إلى</span>
+            <input type="number" step="any" id="max-rate" class="input-control" placeholder="إلى" oninput="applyFilters()">
+          </div>
+        </div>
+      </div>
+
+      <div id="active-chips" class="active-chips-row hidden-view"></div>
+    </section>
+
+    <!-- View Mode Switcher & Sort Controls -->
+    <section aria-label="عرض السجلات والتحليلات">
+      <div class="workspace-toolbar">
+        <div class="view-tabs" role="tablist" aria-label="أوضاع العرض">
+          <button type="button" role="tab" id="tab-table" class="view-tab-btn is-active" onclick="switchView('table')">
+            الجدول الكامل التفاعلي
+          </button>
+          <button type="button" role="tab" id="tab-cards" class="view-tab-btn" onclick="switchView('cards')">
+            البطاقات التصنيفية
+          </button>
+          <button type="button" role="tab" id="tab-charts" class="view-tab-btn" onclick="switchView('charts')">
+            لوحة المؤشرات والرسوم البيانية
+          </button>
+        </div>
+
+        <div class="sort-inline-controls">
+          <div class="field-group">
+            <label class="field-label" for="sort-field-select">ترتيب حسب</label>
+            <select id="sort-field-select" class="select-control" onchange="onSortSelectChange()">
+              <option value="م">م (التسلسل)</option>
+              <option value="الناحية">الناحية</option>
+              <option value="النوع">النوع</option>
+              <option value="الوقف">الوقف</option>
+              <option value="الصفحة">الصفحة</option>
+              <option value="الجريدة">الجريدة</option>
+              <option value="الحوض">الحوض</option>
+              <option value="اسم المستأجر">اسم المستأجر</option>
+              <option value="المساحة">المساحة</option>
+              <option value="الأجرة الشهرية">الأجرة الشهرية</option>
+              <option value="متأخرات">متأخرات</option>
+              <option value="الأجرة السنوية">الأجرة السنوية</option>
+              <option value="سعر المتر">سعر المتر</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sort-dir-btn">الاتجاه</label>
+            <button type="button" id="sort-dir-btn" class="btn-secondary" onclick="toggleSortDirection()">
+              تصاعدي ↑
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden-view">
+        <h3>لا توجد سجلات مطابقة لمعايير البحث الحالية</h3>
+        <p>لم يعثر المستكشف على أي صف يطابق جميع الفلاتر المحددة معاً. يمكنك إعادة ضبط الفلاتر لعرض جميع السجلات الـ 100.</p>
+        <button type="button" class="btn-primary" onclick="resetAllFilters()">عرض جميع السجلات (100)</button>
+      </div>
+
+      <!-- View 1: Full Interactive Table (13 Exact Columns) -->
+      <div id="view-table" class="table-frame" style="margin-top: var(--space-md);">
+        <table class="registry-table">
+          <thead>
+            <tr>
+              <th class="num-col" onclick="sortByColumn('م')"><span class="th-inner">م <span class="sort-indicator" data-col="م"></span></span></th>
+              <th onclick="sortByColumn('الناحية')"><span class="th-inner">الناحية <span class="sort-indicator" data-col="الناحية"></span></span></th>
+              <th onclick="sortByColumn('النوع')"><span class="th-inner">النوع <span class="sort-indicator" data-col="النوع"></span></span></th>
+              <th onclick="sortByColumn('الوقف')"><span class="th-inner">الوقف <span class="sort-indicator" data-col="الوقف"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('الصفحة')"><span class="th-inner">الصفحة <span class="sort-indicator" data-col="الصفحة"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('الجريدة')"><span class="th-inner">الجريدة <span class="sort-indicator" data-col="الجريدة"></span></span></th>
+              <th onclick="sortByColumn('الحوض')"><span class="th-inner">الحوض <span class="sort-indicator" data-col="الحوض"></span></span></th>
+              <th onclick="sortByColumn('اسم المستأجر')"><span class="th-inner">اسم المستأجر <span class="sort-indicator" data-col="اسم المستأجر"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('المساحة')"><span class="th-inner">المساحة <span class="sort-indicator" data-col="المساحة"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('الأجرة الشهرية')"><span class="th-inner">الأجرة الشهرية <span class="sort-indicator" data-col="الأجرة الشهرية"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('متأخرات')"><span class="th-inner">متأخرات <span class="sort-indicator" data-col="متأخرات"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('الأجرة السنوية')"><span class="th-inner">الأجرة السنوية <span class="sort-indicator" data-col="الأجرة السنوية"></span></span></th>
+              <th class="num-col" onclick="sortByColumn('سعر المتر')"><span class="th-inner">سعر المتر <span class="sort-indicator" data-col="سعر المتر"></span></span></th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+          <tfoot id="table-foot"></tfoot>
+        </table>
+      </div>
+
+      <!-- View 2: Categorized Cards -->
+      <div id="view-cards" class="card-grid hidden-view" style="margin-top: var(--space-md);"></div>
+
+      <!-- View 3: Analytics & Charts Dashboard -->
+      <div id="view-charts" class="charts-grid hidden-view" style="margin-top: var(--space-md);">
+        <article class="chart-panel">
+          <div class="chart-header">
+            <h3 class="chart-title">الأجرة السنوية والمساحة حسب الناحية</h3>
+            <span class="chart-hint">انقر على أي ناحية للتصفية المباشرة</span>
+          </div>
+          <div id="chart-nahiya" class="chart-box"></div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-header">
+            <h3 class="chart-title">توزيع السجلات والأجرة حسب النوع</h3>
+            <span class="chart-hint">انقر على أي نوع للتصفية المباشرة</span>
+          </div>
+          <div id="chart-type" class="chart-box"></div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-header">
+            <h3 class="chart-title">تحليل الأحواض الخمسة ومتوسط سعر المتر</h3>
+            <span class="chart-hint">انقر على أي حوض للتصفية المباشرة</span>
+          </div>
+          <div id="chart-hod" class="chart-box"></div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-header">
+            <h3 class="chart-title">مقارنة الأوقاف (فاطمة هانم مقابل زينب هانم)</h3>
+            <span class="chart-hint">انقر على أي وقف للتصفية المباشرة</span>
+          </div>
+          <div id="chart-waqf" class="chart-box"></div>
+        </article>
+
+        <article class="chart-panel arrears-spotlight">
+          <div class="chart-header">
+            <h3 class="chart-title">بؤرة المتأخرات المالية — السجلات الأربعة فقط (البقلية / وقف فاطمة هانم / فضاء)</h3>
+            <span class="chart-hint">انقر على أي سجل لفتح بطاقة التفاصيل الكاملة</span>
+          </div>
+          <div id="arrears-spotlight-body" class="table-frame"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Architecture & Deployment Guide -->
+    <section id="guide-section" class="section-panel">
+      <div class="section-head">
+        <div>
+          <h2>دليل الربط المستقبلي بقاعدة البيانات والنشر السحابي</h2>
+          <p class="section-head-note">تعمل هذه النسخة محلياً بالكامل (Offline-first) دون خادم، مع بنية جاهزة للربط مع Supabase أو النشر على Cloudflare Pages.</p>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div>
+          <h3 style="margin-top:0; font-family:var(--font-headline); font-weight:700;">1. الربط بقاعدة بيانات Supabase</h3>
+          <p style="margin-top:0;">
+            أنشئ جدولاً باسم <bdi dir="ltr">baqliya_housing</bdi> في Supabase يحتوي على الأعمدة الـ 13 بالأنواع الدقيقة (<bdi dir="ltr">double precision</bdi> للأرقام العشرية للحفاظ على الدقة الأصلية)، ثم استبدل دالة التهيئة لتجلب الصفوف عبر عميل Supabase JS مع الإبقاء على <bdi dir="ltr">RAW_RECORDS</bdi> كذاكرة احتياطية عند انقطاع الاتصال.
+          </p>
+          <pre class="code-block">CREATE TABLE baqliya_housing (
+  id INTEGER PRIMARY KEY,
+  nahiya TEXT NOT NULL,
+  type TEXT NOT NULL,
+  waqf TEXT NOT NULL,
+  page INTEGER NOT NULL,
+  jarida INTEGER NOT NULL,
+  hod TEXT NOT NULL,
+  tenant_name TEXT NOT NULL,
+  area DOUBLE PRECISION NOT NULL,
+  monthly_rent DOUBLE PRECISION NOT NULL,
+  arrears DOUBLE PRECISION NOT NULL DEFAULT 0,
+  annual_rent DOUBLE PRECISION NOT NULL,
+  price_per_meter DOUBLE PRECISION NOT NULL
+);
+
+// استعلام الجلب المستقبلي
+const { data, error } = await supabase
+  .from('baqliya_housing')
+  .select('*')
+  .order('id', { ascending: true });</pre>
+        </div>
+
+        <div>
+          <h3 style="margin-top:0; font-family:var(--font-headline); font-weight:700;">2. النشر الفوري على Cloudflare Pages</h3>
+          <p style="margin-top:0;">
+            نظراً لأن التطبيق مبني في ملف واحد مستقل (<bdi dir="ltr">index.html</bdi>) دون أي خطوة بناء (<bdi dir="ltr">No Build Step</bdi>)، يمكن رفعه خلال ثوانٍ عبر لوحة تحكم <bdi dir="ltr">pages.cloudflare.com</bdi> أو أداة <bdi dir="ltr">Wrangler CLI</bdi>:
+          </p>
+          <pre class="code-block"># 1. ضع الملف داخل مجلد dist أو المجلد الجذري
+mkdir -p public &amp;&amp; cp index.html public/index.html
+
+# 2. النشر المباشر عبر Wrangler
+npx wrangler pages deploy public --project-name=baqliya-housing
+
+# 3. أو اربط مستودع Git واختر:
+# Build command: (اتركه فارغاً)
+# Build output directory: public</pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-source">
+      <span>المصدر المعتمد: بيانات «اسكان_قرية_البقلية.csv» — جميع السجلات الـ 100 والأعمدة الـ 13 محفوظة حرفياً دون تعديل أو تلخيص.</span>
+      <span>وضع التشغيل: ملف مستقل يعمل دون اتصال بالإنترنت (Offline-first).</span>
+    </footer>
+  </main>
+
+  <!-- Record Details Modal / Drawer -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-tenant-title" onclick="onBackdropClick(event)">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="stamp stamp-navy" id="modal-serial-badge">سجل رقم #1</span>
+          <h2 class="modal-title" id="modal-tenant-title" style="margin-top: var(--space-xs);">اسم المستأجر</h2>
+          <p id="modal-subtitle" style="margin: 4px 0 0; color: var(--on-surface-variant); font-size: 0.9rem;"></p>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="إغلاق نافذة التفاصيل" onclick="closeDetailModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modal-analysis" class="modal-analysis-box"></div>
+        <div id="modal-fields-grid" class="detail-kv-grid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+          <button type="button" class="btn-secondary" id="modal-prev-btn" onclick="navigateModalRecord(-1)">السجل السابق</button>
+          <button type="button" class="btn-secondary" id="modal-next-btn" onclick="navigateModalRecord(1)">السجل التالي</button>
+        </div>
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap; align-items: center;">
+          <span id="copy-feedback" style="font-size: 0.85rem; color: var(--positive); font-weight: 600;"></span>
+          <button type="button" class="btn-primary" id="modal-copy-btn" onclick="copyCurrentRecord()">نسخ بيانات السجل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // Complete verbatim source dataset: 100 records, 13 columns, exact raw numeric literals
+    // Format: [م, الناحية, النوع, الوقف, الصفحة, الجريدة, الحوض, اسم المستأجر, المساحة, الأجرة الشهرية, متأخرات, الأجرة السنوية, سعر المتر]
+    const RAW_ROWS = [
+      [1, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 1, `الحكر القديم`, `و/ سندس محمد كشك`, `456.64`, `45.7`, `0.0`, `548.4000000000001`, `1.2009460406447094`],
+      [2, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 2, `الحكر القديم`, `و/ شعبان السيد عمر`, `178.25`, `22.7`, `0.0`, `272.4`, `1.5281907433380082`],
+      [3, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 3, `الحكر القديم`, `و/ حلمي السيد كشك`, `928.36`, `92.3`, `22918.0`, `1107.6`, `1.193071653237968`],
+      [4, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 4, `الحكر القديم`, `و/ السيدة المندوه محمد`, `547.37`, `58.2`, `14166.8`, `698.4000000000001`, `1.2759193963863567`],
+      [5, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 5, `الحكر القديم`, `و/ مصطفي البسيوني احمد`, `287.8`, `33.25`, `393.8`, `399.0`, `1.3863794301598331`],
+      [6, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 6, `الحكر القديم`, `و/ عبد اللطيف البسيوني احمد`, `281.61`, `32.65`, `0.0`, `391.79999999999995`, `1.391285820816022`],
+      [7, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 7, `الحكر القديم`, `و/ عبد الفتاح احمد العوضي`, `567.22`, `60.0`, `0.0`, `720.0`, `1.2693487535700434`],
+      [8, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 8, `الحكر القديم`, `و/ عبد الله علي جميل`, `227.18`, `27.4`, `54.8`, `328.79999999999995`, `1.4473105026850952`],
+      [9, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 9, `الحكر القديم`, `و/ قدرية محمد علي`, `147.6`, `19.2`, `0.0`, `230.39999999999998`, `1.5609756097560974`],
+      [10, `البقلية`, `فضاء`, `فاطمة هانم`, 1, 10, `الحكر القديم`, `و/ ياسين البسيوني احمد`, `212.04`, `25.25`, `0.0`, `303.0`, `1.4289756649688738`],
+      [11, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 1, `الحكر القديم`, `و/ عبد الحميد مختار عبد الحميد`, `138.35`, `23.0`, `0.0`, `276.0`, `1.9949403686302856`],
+      [12, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 2, `الحكر القديم`, `عزيز عبد الحميد مختار`, `41.44`, `10.5`, `0.0`, `126.0`, `3.040540540540541`],
+      [13, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 3, `الحكر القديم`, `و/ السيده طلبه جابر`, `255.55`, `37.0`, `0.0`, `444.0`, `1.7374290745450987`],
+      [14, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 4, `الحكر القديم`, `و/ سمير عبد المولي محمود حجازي`, `190.07`, `29.0`, `0.0`, `348.0`, `1.830904403640764`],
+      [15, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 5, `الحكر القديم`, `شعبان شبانه عبد العاطي`, `203.62`, `30.0`, `0.0`, `360.0`, `1.7679992142225713`],
+      [16, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 6, `الحكر القديم`, `كريمة علي احمد حسين`, `140.66`, `23.0`, `0.0`, `276.0`, `1.962178302289208`],
+      [17, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 7, `الحكر القديم`, `امال زكريا عبد العزيز`, `136.32`, `22.0`, `0.0`, `264.0`, `1.9366197183098592`],
+      [18, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 8, `الحكر القديم`, `و/ عبد العزيز شفيق محمد`, `164.4`, `26.0`, `0.0`, `312.0`, `1.897810218978102`],
+      [19, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 9, `الحكر القديم`, `احمد مصطفي البسيوني`, `120.0`, `20.5`, `0.0`, `246.0`, `2.05`],
+      [20, `البقلية`, `مقابل انتفاع`, `فاطمة هانم`, 1, 10, `الحكر القديم`, `سامح محمد السيد الحكيم`, `109.8`, `19.0`, `0.0`, `228.0`, `2.0765027322404372`],
+      [21, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 1, `الحكر القديم`, `بسيوني سليمان احمد`, `224.0`, `23.0`, `0.0`, `276.0`, `1.2321428571428572`],
+      [22, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 2, `الحكر القديم`, `و/ مسعد علي شحاته`, `31.0`, `3.5`, `0.0`, `42.0`, `1.3548387096774193`],
+      [23, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 3, `الحكر القديم`, `و/ احمد السيد الحديدي`, `732.0`, `72.0`, `0.0`, `864.0`, `1.180327868852459`],
+      [24, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 4, `الحكر القديم`, `و/ فرحات احمد علي`, `170.0`, `21.5`, `0.0`, `258.0`, `1.5176470588235293`],
+      [25, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 5, `الحكر القديم`, `و/ عطوه إبراهيم هندي`, `698.0`, `70.0`, `0.0`, `840.0`, `1.2034383954154728`],
+      [26, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 6, `الحكر القديم`, `و/ الغريب حسن عبد الموجود`, `76.0`, `12.5`, `0.0`, `150.0`, `1.9736842105263157`],
+      [27, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 7, `الحكر القديم`, `العجمي رمضان إبراهيم`, `110.0`, `12.0`, `0.0`, `144.0`, `1.309090909090909`],
+      [28, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 8, `الحكر القديم`, `و/ الباز الباز فوده`, `45.0`, `4.75`, `0.0`, `57.0`, `1.2666666666666666`],
+      [29, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 9, `الحكر القديم`, `سعد بدوي عمر`, `84.0`, `9.0`, `0.0`, `108.0`, `1.2857142857142858`],
+      [30, `كفر الامشوطي`, `فضاء`, `زينب هانم`, 1, 10, `الحكر القديم`, `و/ نرجهان حامد بدوي`, `221.6`, `23.0`, `0.0`, `276.0`, `1.2454873646209386`],
+      [31, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 1, `الحكر القديم`, `علي حامد احمد`, `270.0`, `26.0`, `0.0`, `312.0`, `1.1555555555555554`],
+      [32, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 2, `الحكر القديم`, `الامام عبد السميع السيد الحلو`, `151.25`, `19.0`, `0.0`, `228.0`, `1.5074380165289256`],
+      [33, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 3, `الحكر القديم`, `و/ جمعه عبد اللطيف حامد`, `164.0`, `17.0`, `0.0`, `204.0`, `1.2439024390243902`],
+      [34, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 4, `الحكر القديم`, `و/ مجدي محمد حامد`, `275.0`, `27.0`, `0.0`, `324.0`, `1.1781818181818182`],
+      [35, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 5, `الحكر القديم`, `و/ رمضان عبد اللطيف حامد`, `103.7`, `11.0`, `0.0`, `132.0`, `1.2729026036644167`],
+      [36, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 6, `الحكر القديم`, `و/ حامد عبد اللطيف حامد`, `103.7`, `11.0`, `0.0`, `132.0`, `1.2729026036644167`],
+      [37, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 7, `الحكر القديم`, `و/ المتولي عبد اللطيف حامد`, `103.7`, `11.0`, `0.0`, `132.0`, `1.2729026036644167`],
+      [38, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 8, `الحكر القديم`, `و/ خيرت عبد اللطيف حامد`, `103.7`, `11.0`, `0.0`, `132.0`, `1.2729026036644167`],
+      [39, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 9, `الحكر القديم`, `و/ فاروق حامد علوي وعزت ومحمود`, `167.68`, `17.0`, `0.0`, `204.0`, `1.2166030534351144`],
+      [40, `كفر الامشوطي`, `مقابل`, `زينب هانم`, 1, 10, `الحكر القديم`, `مصطقي عبد اللطيف حامد`, `276.29`, `27.0`, `0.0`, `324.0`, `1.172680878786782`],
+      [41, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 1, `الحكر القديم`, `السيد محمد علي الدسوقي واخوته مصطفي واحمد`, `918.0`, `90.0`, `0.0`, `1080.0`, `1.1764705882352942`],
+      [42, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 2, `الحكر القديم`, `و/ عبد الغني السيد حسن`, `129.0`, `17.5`, `0.0`, `210.0`, `1.627906976744186`],
+      [43, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 3, `الحكر القديم`, `و/ شبكية إبراهيم بركات`, `105.0`, `15.25`, `0.0`, `183.0`, `1.7428571428571429`],
+      [44, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 4, `الحكر القديم`, `و/ محمود محمد حسين`, `108.0`, `15.5`, `0.0`, `186.0`, `1.7222222222222223`],
+      [45, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 5, `الحكر القديم`, `و/ محمد عبد الجواد منصور الحداد`, `151.0`, `19.55`, `0.0`, `234.60000000000002`, `1.5536423841059603`],
+      [46, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 6, `الحكر القديم`, `و/ عبد المنعم عبد الجواد منصور`, `87.0`, `9.0`, `0.0`, `108.0`, `1.2413793103448276`],
+      [47, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 7, `الحكر القديم`, `و/ محمد عطية إبراهيم`, `142.0`, `14.3`, `0.0`, `171.60000000000002`, `1.2084507042253523`],
+      [48, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 8, `الحكر القديم`, `و/ شعبان الغريب الاجاوي`, `279.0`, `31.5`, `0.0`, `378.0`, `1.3548387096774193`],
+      [49, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 9, `الحكر القديم`, `و/ إبراهيم الدسوقي الموجي`, `26.0`, `7.75`, `0.0`, `93.0`, `3.576923076923077`],
+      [50, `عزبة التسعين`, `فضاء`, `زينب هانم`, 1, 10, `الحكر القديم`, `و/ رمضان المرسي الشوبكي وزوجتهوجناتمحمد علي`, `660.0`, `61.0`, `0.0`, `732.0`, `1.1090909090909091`],
+      [51, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 1, `الحكر القديم`, `محمد العزازي سيد احمد`, `71.0`, `1.25`, `0.0`, `15.0`, `0.2112676056338028`],
+      [52, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 2, `الحكر القديم`, `محاسن عبد العزيز`, `144.0`, `3.0`, `0.0`, `36.0`, `0.25`],
+      [53, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 3, `الحكر القديم`, `و/ بدير علي الموجي`, `75.0`, `1.6`, `0.0`, `19.200000000000003`, `0.25600000000000006`],
+      [54, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 4, `الحكر القديم`, `عدلي وانس وفريال عبد الجواد`, `79.0`, `1.65`, `0.0`, `19.799999999999997`, `0.250632911392405`],
+      [55, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 5, `الحكر القديم`, `و/ شوقي محمد العزرود`, `67.0`, `1.4`, `0.0`, `16.799999999999997`, `0.2507462686567164`],
+      [56, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 6, `الحكر القديم`, `ام النصر علي داود`, `75.0`, `1.6`, `0.0`, `19.200000000000003`, `0.25600000000000006`],
+      [57, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 7, `الحكر القديم`, `فتحي عمر الموجي`, `86.0`, `1.8`, `0.0`, `21.6`, `0.25116279069767444`],
+      [58, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 8, `الحكر القديم`, `محمد السيد الصيفي`, `41.0`, `0.85`, `0.0`, `10.2`, `0.24878048780487802`],
+      [59, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 9, `الحكر القديم`, `محمود السيد الصيفي`, `125.0`, `2.65`, `0.0`, `31.799999999999997`, `0.25439999999999996`],
+      [60, `عزبة التسعين`, `مباني`, `زينب هانم`, 1, 10, `الحكر القديم`, `و/ عبد الغني السيد حسن`, `221.0`, `4.6`, `0.0`, `55.199999999999996`, `0.24977375565610857`],
+      [61, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 1, `الربع البحري`, `زبيدة عبد الهادي المرسي`, `101.0`, `30.0`, `0.0`, `360.0`, `3.5643564356435644`],
+      [62, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 2, `الربع البحري`, `هيثم احمد بدوي`, `199.2`, `59.0`, `0.0`, `708.0`, `3.5542168674698797`],
+      [63, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 3, `الربع البحري`, `و/ حماده عبد الهادي المرسي`, `205.09`, `61.0`, `0.0`, `732.0`, `3.5691647569359795`],
+      [64, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 4, `الربع البحري`, `ميسره رمزي عبد الهادي`, `163.5`, `48.0`, `0.0`, `576.0`, `3.522935779816514`],
+      [65, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 5, `الربع البحري`, `عبد الهادي رمزي عبد الهادي`, `164.1`, `48.0`, `0.0`, `576.0`, `3.5100548446069473`],
+      [66, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 6, `الربع البحري`, `مصطفى رمزي عبد الهادي`, `167.75`, `49.0`, `0.0`, `588.0`, `3.50521609538003`],
+      [67, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 7, `الربع البحري`, `فياض محمد فياض`, `39.2`, `12.0`, `0.0`, `144.0`, `3.6734693877551017`],
+      [68, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 8, `الربع البحري`, `مصباح محمد فياض`, `186.0`, `55.0`, `0.0`, `660.0`, `3.5483870967741935`],
+      [69, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 9, `الربع البحري`, `فريد عبد الفتاح عبد الهادي`, `297.0`, `87.0`, `0.0`, `1044.0`, `3.515151515151515`],
+      [70, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 10, `الربع البحري`, `و/ محمد عبد الفتاح عبد الهادي`, `265.0`, `78.0`, `0.0`, `936.0`, `3.5320754716981133`],
+      [71, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 1, `داير الناحية`, `المرغني ورمضان وعابد فهيم المرغني`, `615.0`, `180.0`, `0.0`, `2160.0`, `3.5121951219512195`],
+      [72, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 2, `داير الناحية`, `ايمن فتحي السيد محمود`, `400.0`, `117.0`, `0.0`, `1404.0`, `3.51`],
+      [73, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 3, `داير الناحية`, `عبد الوهاب رجب السيد`, `414.0`, `97.0`, `0.0`, `1164.0`, `2.8115942028985508`],
+      [74, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 4, `داير الناحية`, `جمال حسنين العوضي`, `391.3`, `115.0`, `0.0`, `1380.0`, `3.5267058522872476`],
+      [75, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 5, `داير الناحية`, `سمير طلبه جابر`, `1186.6`, `347.0`, `0.0`, `4164.0`, `3.5091859093207485`],
+      [76, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 6, `داير الناحية`, `علي عبد العزيز شتا`, `139.2`, `41.0`, `0.0`, `492.0`, `3.53448275862069`],
+      [77, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 7, `داير الناحية`, `رضوان وعلاء و محمد البكري رضوان`, `601.0`, `176.0`, `0.0`, `2112.0`, `3.51414309484193`],
+      [78, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 8, `داير الناحية`, `احمد البكري رضوان`, `107.4`, `32.0`, `0.0`, `384.0`, `3.5754189944134076`],
+      [79, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 9, `داير الناحية`, `رتيبه مروان محمود حجازي`, `148.4`, `44.0`, `0.0`, `528.0`, `3.557951482479784`],
+      [80, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 10, `داير الناحية`, `احمد البكري رضوان`, `111.0`, `33.0`, `0.0`, `396.0`, `3.5675675675675675`],
+      [81, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 1, `العلو البحري`, `سليمان بركات السيد`, `419.95`, `123.0`, `0.0`, `1476.0`, `3.5147041314442196`],
+      [82, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 2, `العلو البحري`, `صلاح عبد القادر علي`, `592.65`, `156.0`, `0.0`, `1872.0`, `3.158694001518603`],
+      [83, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 3, `العلو البحري`, `محمد عبد الخالق عبد المعين`, `236.6`, `60.0`, `0.0`, `720.0`, `3.043110735418428`],
+      [84, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 4, `العلو البحري`, `عبد الغني عبد ربه محمد`, `237.8`, `60.0`, `0.0`, `720.0`, `3.027754415475189`],
+      [85, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 5, `العلو البحري`, `ملاك تقي الدين`, `153.8`, `36.0`, `0.0`, `432.0`, `2.8088426527958386`],
+      [86, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 6, `العلو البحري`, `محمد محمد العرابي`, `386.1`, `113.0`, `0.0`, `1356.0`, `3.512043512043512`],
+      [87, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 7, `العلو البحري`, `فرحات رجب فرحات واخوته`, `577.2`, `169.0`, `0.0`, `2028.0`, `3.513513513513513`],
+      [88, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 8, `العلو البحري`, `عصام ومحمد عبد القادر علي`, `397.85`, `105.0`, `0.0`, `1260.0`, `3.1670227472665577`],
+      [89, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 9, `العلو البحري`, `سعاد عبد الغني إبراهيم`, `1006.3`, `235.0`, `0.0`, `2820.0`, `2.8023452250819836`],
+      [90, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 10, `العلو البحري`, `فرج الشحات احمد`, `517.35`, `151.0`, `0.0`, `1812.0`, `3.5024644824586835`],
+      [91, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 1, `التربة`, `اميرة الشربيني مصطفي عوض`, `262.5`, `77.0`, `0.0`, `924.0`, `3.52`],
+      [92, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 2, `التربة`, `و/ محمد عطية أبو عيد`, `262.5`, `77.0`, `0.0`, `924.0`, `3.52`],
+      [93, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 3, `التربة`, `صبري الشربيني مصطفى عوض`, `525.0`, `154.0`, `0.0`, `1848.0`, `3.52`],
+      [94, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 4, `التربة`, `نبيل الشربيني مصطفى عوض`, `525.0`, `154.0`, `0.0`, `1848.0`, `3.52`],
+      [95, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 5, `التربة`, `محمد الشربيني مصطفي عوض`, `525.0`, `154.0`, `0.0`, `1848.0`, `3.52`],
+      [96, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 6, `التربة`, `شرين الشربيني مصطفى عوض`, `175.0`, `52.0`, `0.0`, `624.0`, `3.565714285714286`],
+      [97, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 7, `التربة`, `الشربيني مصطفى عوض`, `786.0`, `230.0`, `0.0`, `2760.0`, `3.5114503816793894`],
+      [98, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 8, `التربة`, `سليمان عثمان سليمان`, `350.0`, `103.0`, `0.0`, `1236.0`, `3.5314285714285716`],
+      [99, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 9, `التربة`, `و/ عثمان سليمان مشرف`, `350.0`, `103.0`, `0.0`, `1236.0`, `3.5314285714285716`],
+      [100, `البقلية`, `مقابل`, `فاطمة هانم`, 1, 10, `التربة`, `علوي البيومي احمد`, `120.0`, `35.0`, `0.0`, `420.0`, `3.5`]
+    ];
+
+    const COLUMNS = [
+      'م', 'الناحية', 'النوع', 'الوقف', 'الصفحة', 'الجريدة',
+      'الحوض', 'اسم المستأجر', 'المساحة', 'الأجرة الشهرية',
+      'متأخرات', 'الأجرة السنوية', 'سعر المتر'
+    ];
+
+    const NUMERIC_COLS = new Set(['م', 'الصفحة', 'الجريدة', 'المساحة', 'الأجرة الشهرية', 'متأخرات', 'الأجرة السنوية', 'سعر المتر']);
+
+    const RECORDS = RAW_ROWS.map(function(r) {
+      return {
+        'م': r[0],
+        'الناحية': r[1],
+        'النوع': r[2],
+        'الوقف': r[3],
+        'الصفحة': r[4],
+        'الجريدة': r[5],
+        'الحوض': r[6],
+        'اسم المستأجر': r[7],
+        'المساحة': Number(r[8]),
+        'الأجرة الشهرية': Number(r[9]),
+        'متأخرات': Number(r[10]),
+        'الأجرة السنوية': Number(r[11]),
+        'سعر المتر': Number(r[12]),
+        _raw: {
+          'المساحة': r[8],
+          'الأجرة الشهرية': r[9],
+          'متأخرات': r[10],
+          'الأجرة السنوية': r[11],
+          'سعر المتر': r[12]
+        }
+      };
+    });
+
+    const TOTAL_DATASET_STATS = {
+      count: RECORDS.length,
+      area: RECORDS.reduce(function(acc, d) { return acc + d['المساحة']; }, 0),
+      monthly: RECORDS.reduce(function(acc, d) { return acc + d['الأجرة الشهرية']; }, 0),
+      annual: RECORDS.reduce(function(acc, d) { return acc + d['الأجرة السنوية']; }, 0),
+      arrears: RECORDS.reduce(function(acc, d) { return acc + d['متأخرات']; }, 0)
+    };
+
+    const appState = {
+      theme: 'light',
+      rawPrecision: false,
+      viewMode: 'table',
+      sortCol: 'م',
+      sortDir: 'asc',
+      filtered: RECORDS.slice(),
+      activeModalId: null
+    };
+
+    function formatNum(val, decimals, rawStr) {
+      if (appState.rawPrecision && rawStr !== undefined) {
+        return rawStr;
+      }
+      var d = decimals === undefined ? 2 : decimals;
+      return Number(val).toLocaleString('en-US', {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
+      });
+    }
+
+    function formatRate(val, rawStr) {
+      if (appState.rawPrecision && rawStr !== undefined) {
+        return rawStr;
+      }
+      return Number(val).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 4
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getStampClassForType(type) {
+      if (type === 'فضاء') return 'stamp-navy';
+      if (type === 'مقابل انتفاع') return 'stamp-green';
+      if (type === 'مباني') return 'stamp';
+      return 'stamp';
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === 'dark' ? 'dark' : 'light';
+      if (appState.theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      var lbl = document.getElementById('theme-label');
+      if (lbl) lbl.textContent = appState.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) btn.classList.toggle('is-active', appState.theme === 'dark');
+    }
+
+    function toggleThemeMode() {
+      applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+      persistState();
+    }
+
+    function togglePrecisionMode() {
+      appState.rawPrecision = !appState.rawPrecision;
+      var lbl = document.getElementById('precision-label');
+      if (lbl) lbl.textContent = appState.rawPrecision ? 'العرض: الدقة الأصلية' : 'العرض: أرقام منسقة';
+      var btn = document.getElementById('btn-precision-toggle');
+      if (btn) btn.classList.toggle('is-active', appState.rawPrecision);
+      renderAll();
+      if (appState.activeModalId !== null) {
+        openDetailModal(appState.activeModalId);
+      }
+      persistState();
+    }
+
+    function toggleRangeRow() {
+      var row = document.getElementById('range-filters-row');
+      var btn = document.getElementById('btn-toggle-ranges');
+      if (!row || !btn) return;
+      var isHidden = row.classList.toggle('hidden-view');
+      btn.textContent = isHidden ? 'نطاقات رقمية ▾' : 'إخفاء النطاقات ▴';
+    }
+
+    function toggleArrearsShortcut() {
+      var sel = document.getElementById('filter-arrears');
+      if (!sel) return;
+      sel.value = sel.value === 'has' ? 'all' : 'has';
+      applyFilters();
+    }
+
+    function switchView(mode) {
+      appState.viewMode = mode;
+      var modes = ['table', 'cards', 'charts'];
+      modes.forEach(function(m) {
+        var panel = document.getElementById('view-' + m);
+        var tab = document.getElementById('tab-' + m);
+        if (panel) panel.classList.toggle('hidden-view', m !== mode);
+        if (tab) tab.classList.toggle('is-active', m === mode);
+      });
+      renderCurrentView();
+      persistState();
+    }
+
+    function normalizeArabic(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .trim();
+    }
+
+    function readFilterValues() {
+      function val(id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      }
+      return {
+        q: val('search-input'),
+        nahiya: val('filter-nahiya'),
+        type: val('filter-type'),
+        waqf: val('filter-waqf'),
+        hod: val('filter-hod'),
+        arrears: val('filter-arrears') || 'all',
+        minArea: val('min-area'),
+        maxArea: val('max-area'),
+        minAnnual: val('min-annual'),
+        maxAnnual: val('max-annual'),
+        minRate: val('min-rate'),
+        maxRate: val('max-rate')
+      };
+    }
+
+    function applyFilters() {
+      var f = readFilterValues();
+      var nq = normalizeArabic(f.q);
+
+      appState.filtered = RECORDS.filter(function(rec) {
+        if (f.nahiya && rec['الناحية'] !== f.nahiya) return false;
+        if (f.type && rec['النوع'] !== f.type) return false;
+        if (f.waqf && rec['الوقف'] !== f.waqf) return false;
+        if (f.hod && rec['الحوض'] !== f.hod) return false;
+        if (f.arrears === 'has' && rec['متأخرات'] <= 0) return false;
+        if (f.arrears === 'none' && rec['متأخرات'] > 0) return false;
+
+        if (f.minArea !== '' && rec['المساحة'] < Number(f.minArea)) return false;
+        if (f.maxArea !== '' && rec['المساحة'] > Number(f.maxArea)) return false;
+        if (f.minAnnual !== '' && rec['الأجرة السنوية'] < Number(f.minAnnual)) return false;
+        if (f.maxAnnual !== '' && rec['الأجرة السنوية'] > Number(f.maxAnnual)) return false;
+        if (f.minRate !== '' && rec['سعر المتر'] < Number(f.minRate)) return false;
+        if (f.maxRate !== '' && rec['سعر المتر'] > Number(f.maxRate)) return false;
+
+        if (nq) {
+          var haystack = normalizeArabic([
+            rec['م'],
+            rec['اسم المستأجر'],
+            rec['الحوض'],
+            rec['الناحية'],
+            rec['النوع'],
+            rec['الوقف'],
+            rec['الصفحة'],
+            rec['الجريدة']
+          ].join(' '));
+          if (haystack.indexOf(nq) === -1) return false;
+        }
+
+        return true;
+      });
+
+      sortFilteredRecords();
+      renderAll();
+      renderActiveChips(f);
+      persistState();
+    }
+
+    function sortFilteredRecords() {
+      var col = appState.sortCol;
+      var dir = appState.sortDir === 'asc' ? 1 : -1;
+      var isNum = NUMERIC_COLS.has(col);
+
+      appState.filtered.sort(function(a, b) {
+        if (isNum) {
+          return (a[col] - b[col]) * dir;
+        }
+        return String(a[col]).localeCompare(String(b[col]), 'ar') * dir;
+      });
+    }
+
+    function sortByColumn(col) {
+      if (appState.sortCol === col) {
+        appState.sortDir = appState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        appState.sortCol = col;
+        appState.sortDir = NUMERIC_COLS.has(col) && col !== 'م' ? 'desc' : 'asc';
+      }
+      syncSortControls();
+      sortFilteredRecords();
+      renderCurrentView();
+      persistState();
+    }
+
+    function onSortSelectChange() {
+      var sel = document.getElementById('sort-field-select');
+      if (!sel) return;
+      appState.sortCol = sel.value;
+      sortFilteredRecords();
+      renderCurrentView();
+      persistState();
+    }
+
+    function toggleSortDirection() {
+      appState.sortDir = appState.sortDir === 'asc' ? 'desc' : 'asc';
+      syncSortControls();
+      sortFilteredRecords();
+      renderCurrentView();
+      persistState();
+    }
+
+    function syncSortControls() {
+      var sel = document.getElementById('sort-field-select');
+      if (sel) sel.value = appState.sortCol;
+      var btn = document.getElementById('sort-dir-btn');
+      if (btn) btn.textContent = appState.sortDir === 'asc' ? 'تصاعدي ↑' : 'تنازلي ↓';
+      var indicators = document.querySelectorAll('.sort-indicator');
+      indicators.forEach(function(ind) {
+        var c = ind.getAttribute('data-col');
+        if (c === appState.sortCol) {
+          ind.textContent = appState.sortDir === 'asc' ? '▲' : '▼';
+        } else {
+          ind.textContent = '';
+        }
+      });
+    }
+
+    function resetAllFilters() {
+      var ids = [
+        'search-input', 'filter-nahiya', 'filter-type', 'filter-waqf',
+        'filter-hod', 'min-area', 'max-area', 'min-annual', 'max-annual',
+        'min-rate', 'max-rate'
+      ];
+      ids.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      var arr = document.getElementById('filter-arrears');
+      if (arr) arr.value = 'all';
+      applyFilters();
+    }
+
+    function clearSingleFilter(key) {
+      var map = {
+        q: 'search-input',
+        nahiya: 'filter-nahiya',
+        type: 'filter-type',
+        waqf: 'filter-waqf',
+        hod: 'filter-hod',
+        arrears: 'filter-arrears',
+        area: ['min-area', 'max-area'],
+        annual: ['min-annual', 'max-annual'],
+        rate: ['min-rate', 'max-rate']
+      };
+      var target = map[key];
+      if (Array.isArray(target)) {
+        target.forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+      } else if (target) {
+        var el = document.getElementById(target);
+        if (el) el.value = key === 'arrears' ? 'all' : '';
+      }
+      applyFilters();
+    }
+
+    function renderActiveChips(f) {
+      var container = document.getElementById('active-chips');
+      if (!container) return;
+
+      var chips = [];
+      if (f.q) chips.push({ key: 'q', text: 'بحث: ' + f.q });
+      if (f.nahiya) chips.push({ key: 'nahiya', text: 'الناحية: ' + f.nahiya });
+      if (f.type) chips.push({ key: 'type', text: 'النوع: ' + f.type });
+      if (f.waqf) chips.push({ key: 'waqf', text: 'الوقف: ' + f.waqf });
+      if (f.hod) chips.push({ key: 'hod', text: 'الحوض: ' + f.hod });
+      if (f.arrears === 'has') chips.push({ key: 'arrears', text: 'عليه متأخرات فقط' });
+      if (f.arrears === 'none') chips.push({ key: 'arrears', text: 'مسدد / بدون متأخرات' });
+      if (f.minArea !== '' || f.maxArea !== '') chips.push({ key: 'area', text: 'المساحة: ' + (f.minArea || '0') + ' – ' + (f.maxArea || '∞') });
+      if (f.minAnnual !== '' || f.maxAnnual !== '') chips.push({ key: 'annual', text: 'السنوية: ' + (f.minAnnual || '0') + ' – ' + (f.maxAnnual || '∞') });
+      if (f.minRate !== '' || f.maxRate !== '') chips.push({ key: 'rate', text: 'سعر المتر: ' + (f.minRate || '0') + ' – ' + (f.maxRate || '∞') });
+
+      var shortcutBtn = document.getElementById('btn-arrears-shortcut');
+      if (shortcutBtn) shortcutBtn.classList.toggle('is-active', f.arrears === 'has');
+
+      if (!chips.length) {
+        container.classList.add('hidden-view');
+        container.innerHTML = '';
+        return;
+      }
+
+      container.classList.remove('hidden-view');
+      container.innerHTML = chips.map(function(c) {
+        return '<span class="filter-chip">' +
+          escapeHtml(c.text) +
+          ' <button type="button" aria-label="إزالة الفلتر" onclick="clearSingleFilter(\'' + c.key + '\')">×</button>' +
+          '</span>';
+      }).join('');
+    }
+
+    function renderAll() {
+      syncSortControls();
+      renderKPIsAndLiveBar();
+      renderCurrentView();
+    }
+
+    function renderKPIsAndLiveBar() {
+      var list = appState.filtered;
+      var count = list.length;
+      var sumArea = list.reduce(function(a, d) { return a + d['المساحة']; }, 0);
+      var sumMonthly = list.reduce(function(a, d) { return a + d['الأجرة الشهرية']; }, 0);
+      var sumAnnual = list.reduce(function(a, d) { return a + d['الأجرة السنوية']; }, 0);
+      var sumArrears = list.reduce(function(a, d) { return a + d['متأخرات']; }, 0);
+      var arrearsCount = list.filter(function(d) { return d['متأخرات'] > 0; }).length;
+      var weightedRate = sumArea > 0 ? sumAnnual / sumArea : 0;
+
+      function setText(id, txt) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      }
+
+      setText('kpi-count', String(count));
+      setText('kpi-count-sub', 'من أصل 100 سجل في المصدر (' + ((count / 100) * 100).toFixed(0) + '%)');
+
+      setText('kpi-area', formatNum(sumArea, 2));
+      setText('kpi-area-sub', ((sumArea / TOTAL_DATASET_STATS.area) * 100).toFixed(1) + '% من إجمالي المساحة (27,342.24)');
+
+      setText('kpi-monthly', formatNum(sumMonthly, 2));
+      setText('kpi-monthly-sub', count > 0 ? ('متوسط السجل: ' + formatNum(sumMonthly / count, 2)) : 'لا توجد نتائج');
+
+      setText('kpi-annual', formatNum(sumAnnual, 2));
+      setText('kpi-annual-sub', 'متوسط سعر المتر الموزون: ' + formatNum(weightedRate, 2));
+
+      setText('kpi-arrears', formatNum(sumArrears, 2));
+      setText('kpi-arrears-sub', arrearsCount > 0
+        ? ('متركزة في ' + arrearsCount + ' سجل (البقلية / فاطمة هانم / فضاء)')
+        : 'لا توجد متأخرات في النطاق المحدد');
+
+      setText('live-count', String(count));
+      setText('live-area', formatNum(sumArea, 2));
+      setText('live-annual', formatNum(sumAnnual, 2));
+      setText('live-arrears', formatNum(sumArrears, 2));
+      setText('live-avg-rate', formatNum(weightedRate, 2));
+    }
+
+    function renderCurrentView() {
+      var emptyEl = document.getElementById('empty-state');
+      var isEmpty = appState.filtered.length === 0;
+      if (emptyEl) emptyEl.classList.toggle('hidden-view', !isEmpty);
+
+      if (appState.viewMode === 'table') {
+        var tbl = document.getElementById('view-table');
+        if (tbl) tbl.classList.toggle('hidden-view', isEmpty);
+        if (!isEmpty) renderTableView();
+      } else if (appState.viewMode === 'cards') {
+        var cards = document.getElementById('view-cards');
+        if (cards) cards.classList.toggle('hidden-view', isEmpty);
+        if (!isEmpty) renderCardsView();
+      } else if (appState.viewMode === 'charts') {
+        var charts = document.getElementById('view-charts');
+        if (charts) charts.classList.toggle('hidden-view', isEmpty);
+        if (!isEmpty) renderChartsView();
+      }
+    }
+
+    function renderTableView() {
+      var tbody = document.getElementById('table-body');
+      var tfoot = document.getElementById('table-foot');
+      if (!tbody || !tfoot) return;
+
+      var list = appState.filtered;
+      tbody.innerHTML = list.map(function(rec) {
+        var hasArr = rec['متأخرات'] > 0;
+        var rowCls = hasArr ? ' class="has-arrears"' : '';
+        return '<tr' + rowCls + ' onclick="openDetailModal(' + rec['م'] + ')">' +
+          '<td class="num-cell">' + rec['م'] + '</td>' +
+          '<td>' + escapeHtml(rec['الناحية']) + '</td>' +
+          '<td><span class="stamp ' + getStampClassForType(rec['النوع']) + '">' + escapeHtml(rec['النوع']) + '</span></td>' +
+          '<td>' + escapeHtml(rec['الوقف']) + '</td>' +
+          '<td class="num-cell">' + rec['الصفحة'] + '</td>' +
+          '<td class="num-cell">' + rec['الجريدة'] + '</td>' +
+          '<td>' + escapeHtml(rec['الحوض']) + '</td>' +
+          '<td class="col-tenant">' + escapeHtml(rec['اسم المستأجر']) + '</td>' +
+          '<td class="num-cell">' + formatNum(rec['المساحة'], 2, rec._raw['المساحة']) + '</td>' +
+          '<td class="num-cell">' + formatNum(rec['الأجرة الشهرية'], 2, rec._raw['الأجرة الشهرية']) + '</td>' +
+          '<td class="num-cell' + (hasArr ? ' arrears-val' : '') + '">' + formatNum(rec['متأخرات'], 2, rec._raw['متأخرات']) + '</td>' +
+          '<td class="num-cell">' + formatNum(rec['الأجرة السنوية'], 2, rec._raw['الأجرة السنوية']) + '</td>' +
+          '<td class="num-cell">' + formatRate(rec['سعر المتر'], rec._raw['سعر المتر']) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      var sumArea = list.reduce(function(a, d) { return a + d['المساحة']; }, 0);
+      var sumMonthly = list.reduce(function(a, d) { return a + d['الأجرة الشهرية']; }, 0);
+      var sumArrears = list.reduce(function(a, d) { return a + d['متأخرات']; }, 0);
+      var sumAnnual = list.reduce(function(a, d) { return a + d['الأجرة السنوية']; }, 0);
+      var avgRate = sumArea > 0 ? sumAnnual / sumArea : 0;
+
+      tfoot.innerHTML = '<tr>' +
+        '<td colspan="8">الإجمالي للنتائج المعروضة (' + list.length + ' سجل)</td>' +
+        '<td class="num-cell">' + formatNum(sumArea, 2) + '</td>' +
+        '<td class="num-cell">' + formatNum(sumMonthly, 2) + '</td>' +
+        '<td class="num-cell">' + formatNum(sumArrears, 2) + '</td>' +
+        '<td class="num-cell">' + formatNum(sumAnnual, 2) + '</td>' +
+        '<td class="num-cell">' + formatNum(avgRate, 2) + '</td>' +
+      '</tr>';
+    }
+
+    function renderCardsView() {
+      var container = document.getElementById('view-cards');
+      if (!container) return;
+
+      container.innerHTML = appState.filtered.map(function(rec) {
+        var hasArr = rec['متأخرات'] > 0;
+        var cardCls = 'record-card' + (hasArr ? ' has-arrears' : '');
+        return '<div class="card-wrapper">' +
+          '<article class="' + cardCls + '" tabindex="0" onclick="openDetailModal(' + rec['م'] + ')" onkeydown="if(event.key===\'Enter\')openDetailModal(' + rec['م'] + ')">' +
+            '<div class="card-head">' +
+              '<h3 class="card-tenant-name">' + escapeHtml(rec['اسم المستأجر']) + '</h3>' +
+              '<span class="card-serial">م ' + rec['م'] + '</span>' +
+            '</div>' +
+            '<div class="card-meta-tags">' +
+              '<span class="stamp stamp-navy">' + escapeHtml(rec['الناحية']) + '</span>' +
+              '<span class="stamp">' + escapeHtml(rec['الحوض']) + '</span>' +
+              '<span class="stamp ' + getStampClassForType(rec['النوع']) + '">' + escapeHtml(rec['النوع']) + '</span>' +
+              '<span class="stamp">' + escapeHtml(rec['الوقف']) + '</span>' +
+              (hasArr ? '<span class="stamp stamp-error">متأخرات</span>' : '') +
+            '</div>' +
+            '<div class="card-metrics-grid">' +
+              '<div class="card-metric-item">' +
+                '<span class="card-metric-label">المساحة (م²)</span>' +
+                '<span class="card-metric-val">' + formatNum(rec['المساحة'], 2, rec._raw['المساحة']) + '</span>' +
+              '</div>' +
+              '<div class="card-metric-item">' +
+                '<span class="card-metric-label">سعر المتر</span>' +
+                '<span class="card-metric-val">' + formatRate(rec['سعر المتر'], rec._raw['سعر المتر']) + '</span>' +
+              '</div>' +
+              '<div class="card-metric-item">' +
+                '<span class="card-metric-label">الأجرة الشهرية</span>' +
+                '<span class="card-metric-val">' + formatNum(rec['الأجرة الشهرية'], 2, rec._raw['الأجرة الشهرية']) + '</span>' +
+              '</div>' +
+              '<div class="card-metric-item">' +
+                '<span class="card-metric-label">الأجرة السنوية</span>' +
+                '<span class="card-metric-val">' + formatNum(rec['الأجرة السنوية'], 2, rec._raw['الأجرة السنوية']) + '</span>' +
+              '</div>' +
+              '<div class="card-metric-item">' +
+                '<span class="card-metric-label">متأخرات</span>' +
+                '<span class="card-metric-val" style="' + (hasArr ? 'color:var(--error);' : '') + '">' + formatNum(rec['متأخرات'], 2, rec._raw['متأخرات']) + '</span>' +
+              '</div>' +
+              '<div class="card-metric-item">' +
+                '<span class="card-metric-label">الصفحة / الجريدة</span>' +
+                '<span class="card-metric-val">' + rec['الصفحة'] + ' / ' + rec['الجريدة'] + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>' +
+        '</div>';
+      }).join('');
+    }
+
+    function aggregateByField(list, field) {
+      var map = {};
+      list.forEach(function(rec) {
+        var key = rec[field];
+        if (!map[key]) {
+          map[key] = { key: key, count: 0, area: 0, monthly: 0, annual: 0, arrears: 0 };
+        }
+        map[key].count += 1;
+        map[key].area += rec['المساحة'];
+        map[key].monthly += rec['الأجرة الشهرية'];
+        map[key].annual += rec['الأجرة السنوية'];
+        map[key].arrears += rec['متأخرات'];
+      });
+      return Object.keys(map).map(function(k) {
+        var item = map[k];
+        item.weightedRate = item.area > 0 ? item.annual / item.area : 0;
+        return item;
+      }).sort(function(a, b) { return b.annual - a.annual; });
+    }
+
+    function toggleCategoryFilter(selectId, value) {
+      var el = document.getElementById(selectId);
+      if (!el) return;
+      el.value = el.value === value ? '' : value;
+      applyFilters();
+    }
+
+    function renderBarGroup(containerId, items, selectId, activeVal, colorVar, metricMode) {
+      var box = document.getElementById(containerId);
+      if (!box) return;
+      var maxVal = Math.max.apply(null, items.map(function(i) { return i.annual; }).concat([1]));
+
+      box.innerHTML = '<div class="bar-chart-list">' + items.map(function(item) {
+        var pct = Math.max(2, (item.annual / maxVal) * 100);
+        var isSelected = activeVal === item.key;
+        var summaryText = metricMode === 'rate'
+          ? (item.count + ' سجل · متوسط المتر ' + formatNum(item.weightedRate, 2) + ' · سنوية ' + formatNum(item.annual, 2))
+          : (item.count + ' سجل · مساحة ' + formatNum(item.area, 2) + ' · سنوية ' + formatNum(item.annual, 2));
+
+        return '<button type="button" class="bar-row-btn' + (isSelected ? ' is-selected' : '') + '" onclick="toggleCategoryFilter(\'' + selectId + '\', \'' + escapeHtml(item.key) + '\')">' +
+          '<div class="bar-row-meta">' +
+            '<span class="bar-row-label">' + escapeHtml(item.key) + '</span>' +
+            '<span class="bar-row-nums">' + summaryText + '</span>' +
+          '</div>' +
+          '<div class="bar-track">' +
+            '<div class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + colorVar + ';"></div>' +
+          '</div>' +
+        '</button>';
+      }).join('') + '</div>';
+    }
+
+    function renderChartsView() {
+      var list = appState.filtered;
+      var f = readFilterValues();
+
+      renderBarGroup('chart-nahiya', aggregateByField(list, 'الناحية'), 'filter-nahiya', f.nahiya, 'var(--data-1)', 'area');
+      renderBarGroup('chart-type', aggregateByField(list, 'النوع'), 'filter-type', f.type, 'var(--data-2)', 'area');
+      renderBarGroup('chart-hod', aggregateByField(list, 'الحوض'), 'filter-hod', f.hod, 'var(--data-3)', 'rate');
+      renderBarGroup('chart-waqf', aggregateByField(list, 'الوقف'), 'filter-waqf', f.waqf, 'var(--data-4)', 'area');
+
+      var spotBox = document.getElementById('arrears-spotlight-body');
+      if (!spotBox) return;
+      var arrearsList = RECORDS.filter(function(r) { return r['متأخرات'] > 0; });
+      spotBox.innerHTML = '<table class="registry-table">' +
+        '<thead><tr>' +
+          '<th class="num-col">م</th>' +
+          '<th>اسم المستأجر</th>' +
+          '<th>الناحية / الحوض</th>' +
+          '<th class="num-col">المساحة</th>' +
+          '<th class="num-col">الأجرة السنوية</th>' +
+          '<th class="num-col">المتأخرات</th>' +
+          '<th class="num-col">نسبة المتأخرات للسنوية</th>' +
+        '</tr></thead>' +
+        '<tbody>' + arrearsList.map(function(rec) {
+          var ratio = rec['الأجرة السنوية'] > 0 ? (rec['متأخرات'] / rec['الأجرة السنوية']) * 100 : 0;
+          return '<tr class="has-arrears" onclick="openDetailModal(' + rec['م'] + ')">' +
+            '<td class="num-cell">' + rec['م'] + '</td>' +
+            '<td class="col-tenant">' + escapeHtml(rec['اسم المستأجر']) + '</td>' +
+            '<td>' + escapeHtml(rec['الناحية'] + ' — ' + rec['الحوض']) + '</td>' +
+            '<td class="num-cell">' + formatNum(rec['المساحة'], 2, rec._raw['المساحة']) + '</td>' +
+            '<td class="num-cell">' + formatNum(rec['الأجرة السنوية'], 2, rec._raw['الأجرة السنوية']) + '</td>' +
+            '<td class="num-cell arrears-val">' + formatNum(rec['متأخرات'], 2, rec._raw['متأخرات']) + '</td>' +
+            '<td class="num-cell arrears-val">' + ratio.toFixed(2) + '% (' + (ratio / 100).toFixed(2) + ' سنة)</td>' +
+          '</tr>';
+        }).join('') + '</tbody>' +
+        '<tfoot><tr>' +
+          '<td colspan="3">إجمالي السجلات الأربعة المتأخرة (من أصل 100 سجل)</td>' +
+          '<td class="num-cell">' + formatNum(arrearsList.reduce(function(a, d) { return a + d['المساحة']; }, 0), 2) + '</td>' +
+          '<td class="num-cell">' + formatNum(arrearsList.reduce(function(a, d) { return a + d['الأجرة السنوية']; }, 0), 2) + '</td>' +
+          '<td class="num-cell" style="color:var(--error);">' + formatNum(TOTAL_DATASET_STATS.arrears, 2) + '</td>' +
+          '<td class="num-cell">100% من متأخرات القرية</td>' +
+        '</tr></tfoot>' +
+      '</table>';
+    }
+
+    function openDetailModal(serialId) {
+      var rec = RECORDS.find(function(r) { return r['م'] === serialId; });
+      if (!rec) return;
+      appState.activeModalId = serialId;
+
+      var backdrop = document.getElementById('modal-backdrop');
+      var badge = document.getElementById('modal-serial-badge');
+      var title = document.getElementById('modal-tenant-title');
+      var subtitle = document.getElementById('modal-subtitle');
+      var analysis = document.getElementById('modal-analysis');
+      var grid = document.getElementById('modal-fields-grid');
+      var copyFeedback = document.getElementById('copy-feedback');
+
+      if (copyFeedback) copyFeedback.textContent = '';
+      if (badge) badge.textContent = 'السجل التسلسلي م: ' + rec['م'];
+      if (title) title.textContent = rec['اسم المستأجر'];
+      if (subtitle) subtitle.textContent = rec['الناحية'] + ' · ' + rec['الحوض'] + ' · ' + rec['النوع'] + ' · وقف ' + rec['الوقف'];
+
+      var hodPeers = RECORDS.filter(function(r) { return r['الحوض'] === rec['الحوض']; });
+      var hodArea = hodPeers.reduce(function(a, d) { return a + d['المساحة']; }, 0);
+      var hodAnnual = hodPeers.reduce(function(a, d) { return a + d['الأجرة السنوية']; }, 0);
+      var hodAvgRate = hodArea > 0 ? hodAnnual / hodArea : 0;
+
+      var arrearsRatio = rec['الأجرة السنوية'] > 0 ? (rec['متأخرات'] / rec['الأجرة السنوية']) * 100 : 0;
+      var yearsEquiv = rec['الأجرة السنوية'] > 0 ? (rec['متأخرات'] / rec['الأجرة السنوية']) : 0;
+      var areaShare = (rec['المساحة'] / TOTAL_DATASET_STATS.area) * 100;
+
+      if (analysis) {
+        analysis.className = 'modal-analysis-box' + (rec['متأخرات'] > 0 ? ' is-arrears' : '');
+        if (rec['متأخرات'] > 0) {
+          analysis.innerHTML =
+            '<strong>تحليل الموقف المالي والمتأخرات:</strong> ' +
+            'تبلغ نسبة المتأخرات إلى الأجرة السنوية <bdi dir="ltr">' + arrearsRatio.toFixed(2) + '%</bdi> ' +
+            '(ما يعادل <strong>' + yearsEquiv.toFixed(2) + ' سنة</strong> من الأجرة السنوية الحالية). ' +
+            'يمثل هذا السجل <strong>' + ((rec['متأخرات'] / TOTAL_DATASET_STATS.arrears) * 100).toFixed(2) + '%</strong> من إجمالي متأخرات السجل الكلي، ' +
+            'بينما يبلغ سعر المتر لديه ' + formatRate(rec['سعر المتر']) + ' مقارنة بمتوسط الحوض (' + formatNum(hodAvgRate, 2) + ').';
+        } else {
+          analysis.innerHTML =
+            '<strong>تحليل الموقف المالي:</strong> ' +
+            'السجل مسدد بالكامل (متأخرات = 0.00، أي نسبة 0.00% من الأجرة السنوية). ' +
+            'تشكل المساحة <strong>' + areaShare.toFixed(2) + '%</strong> من إجمالي مساحة السجل، ' +
+            'ويبلغ سعر المتر ' + formatRate(rec['سعر المتر']) + ' مقارنة بمتوسط حوض «' + escapeHtml(rec['الحوض']) + '» (' + formatNum(hodAvgRate, 2) + ').';
+        }
+      }
+
+      if (grid) {
+        grid.innerHTML = COLUMNS.map(function(col) {
+          var valStr = '';
+          var rawNote = '';
+          if (col === 'المساحة' || col === 'الأجرة الشهرية' || col === 'متأخرات' || col === 'الأجرة السنوية') {
+            valStr = Number(rec[col]).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            rawNote = 'الأصل: ' + rec._raw[col];
+          } else if (col === 'سعر المتر') {
+            valStr = Number(rec[col]).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+            rawNote = 'الأصل: ' + rec._raw[col];
+          } else {
+            valStr = String(rec[col]);
+          }
+          return '<div class="detail-kv-box">' +
+            '<span class="detail-kv-label">' + escapeHtml(col) + '</span>' +
+            '<span class="detail-kv-val">' + escapeHtml(valStr) + '</span>' +
+            (rawNote ? '<span class="detail-raw-note">' + escapeHtml(rawNote) + '</span>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      var idx = appState.filtered.findIndex(function(r) { return r['م'] === serialId; });
+      var prevBtn = document.getElementById('modal-prev-btn');
+      var nextBtn = document.getElementById('modal-next-btn');
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx === -1 || idx >= appState.filtered.length - 1;
+
+      if (backdrop) backdrop.classList.add('is-open');
+    }
+
+    function closeDetailModal() {
+      var backdrop = document.getElementById('modal-backdrop');
+      if (backdrop) backdrop.classList.remove('is-open');
+      appState.activeModalId = null;
+    }
+
+    function onBackdropClick(ev) {
+      if (ev.target && ev.target.id === 'modal-backdrop') {
+        closeDetailModal();
+      }
+    }
+
+    function navigateModalRecord(step) {
+      if (appState.activeModalId === null) return;
+      var idx = appState.filtered.findIndex(function(r) { return r['م'] === appState.activeModalId; });
+      var nextIdx = idx + step;
+      if (nextIdx >= 0 && nextIdx < appState.filtered.length) {
+        openDetailModal(appState.filtered[nextIdx]['م']);
+      }
+    }
+
+    function copyCurrentRecord() {
+      if (appState.activeModalId === null) return;
+      var rec = RECORDS.find(function(r) { return r['م'] === appState.activeModalId; });
+      if (!rec) return;
+
+      var ratio = rec['الأجرة السنوية'] > 0 ? ((rec['متأخرات'] / rec['الأجرة السنوية']) * 100).toFixed(2) : '0.00';
+      var lines = COLUMNS.map(function(col) {
+        var val = rec._raw && rec._raw[col] !== undefined ? rec._raw[col] : rec[col];
+        return col + ': ' + val;
+      });
+      lines.push('نسبة المتأخرات إلى الأجرة السنوية: ' + ratio + '%');
+      var text = lines.join('\n');
+
+      var feedback = document.getElementById('copy-feedback');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          if (feedback) feedback.textContent = 'تم نسخ بيانات السجل ✓';
+        }).catch(function() {
+          fallbackCopy(text, feedback);
+        });
+      } else {
+        fallbackCopy(text, feedback);
+      }
+    }
+
+    function fallbackCopy(text, feedback) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (feedback) feedback.textContent = 'تم نسخ بيانات السجل ✓';
+      } catch (e) {
+        if (feedback) feedback.textContent = 'تعذر النسخ التلقائي';
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeCsvCell(val) {
+      var s = String(val);
+      if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function exportFilteredCsv() {
+      var headerLine = COLUMNS.map(escapeCsvCell).join(',');
+      var rows = appState.filtered.map(function(rec) {
+        return COLUMNS.map(function(col) {
+          var v = rec._raw && rec._raw[col] !== undefined ? rec._raw[col] : rec[col];
+          return escapeCsvCell(v);
+        }).join(',');
+      });
+      var csvContent = '\uFEFF' + [headerLine].concat(rows).join('\n');
+      var filename = 'اسكان_قرية_البقلية_' + appState.filtered.length + '_سجل.csv';
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: filename
+        });
+        return;
+      }
+
+      var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function printRegistryReport() {
+      if (appState.viewMode !== 'table') {
+        switchView('table');
+      }
+      window.print();
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          theme: appState.theme,
+          rawPrecision: appState.rawPrecision,
+          viewMode: appState.viewMode,
+          sortCol: appState.sortCol,
+          sortDir: appState.sortDir,
+          filters: readFilterValues()
+        });
+      } catch (e) {
+        // Ignore persistence error when offline/standalone
+      }
+    }
+
+    async function restoreState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+      try {
+        var saved = await window.notebookAppApi.getAppState();
+        if (!saved) return;
+        if (saved.theme) applyTheme(saved.theme);
+        if (typeof saved.rawPrecision === 'boolean') {
+          appState.rawPrecision = saved.rawPrecision;
+          var lbl = document.getElementById('precision-label');
+          if (lbl) lbl.textContent = appState.rawPrecision ? 'العرض: الدقة الأصلية' : 'العرض: أرقام منسقة';
+          var btn = document.getElementById('btn-precision-toggle');
+          if (btn) btn.classList.toggle('is-active', appState.rawPrecision);
+        }
+        if (saved.sortCol) appState.sortCol = saved.sortCol;
+        if (saved.sortDir) appState.sortDir = saved.sortDir;
+        if (saved.filters) {
+          var map = {
+            q: 'search-input',
+            nahiya: 'filter-nahiya',
+            type: 'filter-type',
+            waqf: 'filter-waqf',
+            hod: 'filter-hod',
+            arrears: 'filter-arrears',
+            minArea: 'min-area',
+            maxArea: 'max-area',
+            minAnnual: 'min-annual',
+            maxAnnual: 'max-annual',
+            minRate: 'min-rate',
+            maxRate: 'max-rate'
+          };
+          Object.keys(map).forEach(function(k) {
+            var el = document.getElementById(map[k]);
+            if (el && saved.filters[k] !== undefined) el.value = saved.filters[k];
+          });
+        }
+        if (saved.viewMode) {
+          appState.viewMode = saved.viewMode;
+        }
+      } catch (e) {
+        // Ignore restore error
+      }
+    }
+
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Escape') {
+        closeDetailModal();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      await restoreState();
+      applyFilters();
+      switchView(appState.viewMode || 'table');
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>
